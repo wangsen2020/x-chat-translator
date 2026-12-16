@@ -193,12 +193,24 @@
 
   function findStatusContext(input) {
     const scope = input?.closest('article') || input?.closest('[role="dialog"]');
-    const form = input?.closest('form');
+    // X's modal reply wraps both the original post and [data-composer] inside <form>,
+    // so only exclude the textarea wrapper itself (and preview/mirror/buttons/embeds).
+    const editorBox = findComposerMountAnchor(input) || input;
+    const embeddedFrame = (el) => el?.closest('[data-slot="embedded-tweet-frame"]');
     let postId = '';
+    const pathId = extractStatusIdFromHref(location.pathname);
+    const searchReplyId = (() => {
+      try {
+        const raw = new URLSearchParams(location.search).get('in_reply_to') || '';
+        return /^\d+$/.test(raw) ? raw : '';
+      } catch {
+        return '';
+      }
+    })();
     if (scope) {
       const links = safeQueryAll(scope, 'a[href*="/status/"]');
       for (const link of links) {
-        if (form && form.contains(link)) continue;
+        if ((editorBox && editorBox.contains(link)) || embeddedFrame(link)) continue;
         const id = extractStatusIdFromHref(link.getAttribute('href'));
         if (id) {
           postId = id;
@@ -207,18 +219,18 @@
       }
     }
     if (!postId) {
-      postId = extractStatusIdFromHref(location.pathname);
+      postId = searchReplyId || pathId;
     }
 
     let textNode = null;
     if (scope) {
-      const outsideForm = (n) => !(form && form.contains(n)) && !n.closest('button, a');
-      const candidates = findPostTexts(scope).filter(outsideForm);
-      textNode = candidates[0] || safeQueryAll(scope, 'div[dir="auto"][lang], span[dir="auto"][lang]').find(outsideForm) || null;
+      const outsideEditor = (n) => !(editorBox && editorBox.contains(n)) && !n.closest('button, a, .xct-reply-preview, [aria-hidden="true"]') && !embeddedFrame(n);
+      const candidates = findPostTexts(scope).filter(outsideEditor);
+      textNode = candidates[0] || safeQueryAll(scope, 'div[dir="auto"][lang], span[dir="auto"][lang]').find(outsideEditor) || null;
       if (!textNode) {
-        // Redesigned reply modal omits [lang] on some post blocks; pick the main textual block outside the form.
+        // Redesigned reply modal omits [lang] on some post blocks; pick the main textual block outside the editor.
         const blocks = safeQueryAll(scope, 'div[dir="auto"], span[dir="auto"]').filter((n) => {
-          if (!outsideForm(n)) return false;
+          if (!outsideEditor(n)) return false;
           if (n.parentElement?.closest('div[dir="auto"], span[dir="auto"]')) return false;
           const txt = (n.textContent || '').trim();
           return txt.length >= 4 && /\p{L}/u.test(txt) && !/^@\S+$/.test(txt) && !/^(回复|Replying to)\s+@/i.test(txt);
@@ -227,7 +239,7 @@
         textNode = blocks[0] || null;
       }
     } else if (postId) {
-      textNode = findPostTexts(document)[0] || null;
+      textNode = findPostTexts(document).find((n) => !embeddedFrame(n)) || null;
     }
 
     const postText = textNode?.textContent?.trim() || '';
