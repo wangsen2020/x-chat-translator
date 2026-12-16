@@ -245,3 +245,5 @@ article + article { border-top: 1px solid var(--border-soft); }
   .panel { padding: 12px; }
   .bar-inner { height: 48px; }
 }
+
+#ollama-config > label { margin-top: 10px; margin-bottom: 10px; }

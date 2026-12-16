@@ -35,3 +35,7 @@ AgentRelay 发送前临时保存原文、收据及必要凭据快照，以便中
 `storage` 保存设置，`alarms` 恢复和清理原任务；X 内容脚本读取支持的文字并添加界面，Google 域名权限用于请求译文。Gemini 域名、本机回环地址及 `nativeMessaging` 按配置需要申请，用于 API、本地宿主发现及连接信息交换。不请求 cookies、浏览历史或任意站点权限。可执行代码随包提供，翻译结果只作数据，不执行远程代码。
 
 请勿自动翻译不愿提供给所选服务商的内容，本插件无法控制第三方保留策略。XTrans 不是 X、Google 或相关 AI 服务商的官方产品。
+
+## Ollama local translation
+
+When Ollama is selected for a scene, its text is sent only to the configured localhost Ollama service via `/api/chat`, with thinking disabled. No API key is used. The address, model name and translations are stored locally in the browser. This integration sends no telemetry and does not upload text to Google or AgentRelay. Other scenes retain their independently configured providers.

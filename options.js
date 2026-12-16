@@ -91,6 +91,7 @@ function sceneEngines() {
     chatOutgoing: el('engine-chat-outgoing').value,
   };
 }
+function ollamaDraft() { return {address:el('ollama-address').value,model:el('ollama-model').value}; }
 function geminiDraft() {
   return { apiKey: el('gemini-key').value, model: el('gemini-model').value || 'gemini-flash-lite-latest' };
 }
@@ -137,7 +138,10 @@ function serviceView() {
   el('relay-badge').textContent = t(relayOn ? 'statusEnabled' : 'statusUnconfigured');
   el('relay-badge').classList.toggle('ready', relayOn);
 
-  const states = { google: googleOn, gemini: geminiOn, relay: relayOn };
+  const ollamaOn = el('ollama-enabled').checked;
+  el('ollama-badge').textContent = t(ollamaOn ? 'statusEnabled' : 'statusUnconfigured');
+  el('ollama-badge').classList.toggle('ready',ollamaOn);
+  const states = { google: googleOn, gemini: geminiOn, relay: relayOn, ollama: ollamaOn };
   for (const id of ['engine', 'engine-article', 'engine-reply', 'engine-chat-incoming', 'engine-chat-outgoing']) {
     for (const opt of el(id).options) {
       opt.disabled = !states[opt.value] && el(id).value !== opt.value;
@@ -153,11 +157,12 @@ function editBinding(targetId = 'feedback') {
   notify('draftChanged', false, targetId);
 }
 
-for (const id of ['google-enabled', 'gemini-enabled', 'relay-enabled']) {
+for (const id of ['google-enabled', 'gemini-enabled', 'relay-enabled', 'ollama-enabled']) {
   el(id).onchange = async () => {
     serviceView();
     await chrome.storage.local.set({
       enabledProviders: {
+        ollama: el('ollama-enabled').checked,
         google: el('google-enabled').checked,
         gemini: el('gemini-enabled').checked,
         relay: el('relay-enabled').checked,
@@ -180,6 +185,17 @@ for (const id of ['engine', 'engine-article', 'engine-reply', 'engine-chat-incom
   };
 }
 el('session').onchange = () => editBinding();
+for (const id of ['ollama-address','ollama-model']) el(id).addEventListener('input',()=>editBinding());
+el('ollama-test').onclick = async () => {
+  const button = el('ollama-test'), ticket = revision;
+  button.disabled = true; notify('translating');
+  try {
+    if (!await permission(ollamaDraft().address)) throw Error('relayForbidden');
+    await XCTRelay.message('XCT_OLLAMA_TEST',{draft:ollamaDraft()});
+    if (ticket === revision) notify('ollamaConnected');
+  } catch(e) { if (ticket === revision) notify(e.message,true); }
+  finally { button.disabled = false; }
+};
 el('gemini-key').addEventListener('input', () => editBinding());
 el('gemini-model').onchange = () => editBinding();
 
@@ -343,12 +359,16 @@ async function saveAll(targetId = 'feedback') {
     }
     await chrome.storage.local.set({
       enabledProviders: {
+        ollama: el('ollama-enabled').checked,
         google: el('google-enabled').checked,
         gemini: el('gemini-enabled').checked,
         relay: el('relay-enabled').checked,
       },
     });
-    await XCTRelay.message('XCT_RELAY_SAVE', { scenes, draft: draft(), gemini: geminiDraft() });
+    if (Object.values(scenes).includes('ollama') || activeProvider === 'ollama') {
+      if (!await permission(ollamaDraft().address)) throw Error('relayForbidden');
+    }
+    await XCTRelay.message('XCT_RELAY_SAVE', { scenes, draft: draft(), gemini: geminiDraft(), ollama: ollamaDraft() });
     if (ticket === revision) {
       dirty = false;
       serviceView();
@@ -373,6 +393,7 @@ el('trial').onclick = async () => {
     if (!geminiDraft().apiKey.trim()) { notify('geminiConfigError', true); return; }
     if (!await geminiPermission()) { notify('geminiPermissionDenied', true); return; }
   }
+  if (kind === 'ollama' && !await permission(ollamaDraft().address)) { notify('relayForbidden',true); return; }
   const job = trial || { id: crypto.randomUUID() };
   trial = job; busy = true; results = null; draw(); notify('translating');
   const slow = setTimeout(() => { if (ticket === revision) notify('slowTranslation'); }, 7000);
@@ -386,6 +407,8 @@ el('trial').onclick = async () => {
         if (!res?.ok) throw Error(res?.errorCode || 'translationFailed');
         return { id: item.id, translation: res.text };
       }));
+    } else if (kind === 'ollama') {
+      reply = await XCTRelay.message('XCT_OLLAMA_BATCH',{items,language:el('language').value,draft:ollamaDraft(),scene:'post'});
     } else if (kind === 'gemini') {
       reply = await XCTRelay.message('XCT_GEMINI_BATCH', { items, language: el('language').value, draft: geminiDraft(), scene: 'post' });
     } else {
@@ -450,6 +473,11 @@ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.return
   const used = new Set(Object.values(sceneEngines()));
   const ep = prefs.enabledProviders || {};
   el('google-enabled').checked = ep.google !== false;
+  el('ollama-enabled').checked = typeof ep.ollama === 'boolean' ? ep.ollama : used.has('ollama');
+  if (config.ollama) {
+    el('ollama-address').value = config.ollama.address;
+    el('ollama-model').value = config.ollama.model;
+  }
   el('gemini-enabled').checked = typeof ep.gemini === 'boolean' ? ep.gemini : used.has('gemini');
   el('relay-enabled').checked = typeof ep.relay === 'boolean' ? ep.relay : used.has('relay');
 

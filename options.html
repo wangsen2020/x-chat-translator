@@ -30,6 +30,7 @@
 <div class="provider-list" role="tablist" aria-label="Translation providers">
 <button type="button" class="provider-item" data-provider="google" aria-selected="true"><strong>Google Translate</strong><span class="badge ready" data-i18n="statusEnabled">已启用</span></button>
 <button type="button" class="provider-item" data-provider="gemini" aria-selected="false"><strong>Gemini API</strong><span class="badge" id="gemini-badge" data-i18n="statusUnconfigured">未配置</span></button>
+<button type="button" class="provider-item" data-provider="ollama" aria-selected="false"><strong>Ollama</strong><span class="badge" id="ollama-badge" data-i18n="statusUnconfigured">未配置</span></button>
 <button type="button" class="provider-item" data-provider="relay" aria-selected="false"><strong>AgentRelay</strong><span class="badge" id="relay-badge" data-i18n="statusUnconfigured">未配置</span></button>
 </div>
 
@@ -53,6 +54,14 @@
 </div>
 </div>
 
+<div class="provider-pane" id="pane-ollama" hidden>
+<div class="provider-head"><div><strong>Ollama</strong><p class="hint" data-i18n="ollamaHint">本机模型翻译，每次请求关闭思考。</p></div><input id="ollama-enabled" class="switch" type="checkbox" role="switch" aria-label="Ollama"></div>
+<div id="ollama-config">
+<label for="ollama-address" data-i18n="localAddress">本地服务地址</label><input type="url" id="ollama-address" name="ollama-address" spellcheck="false" autocomplete="off" value="http://127.0.0.1:11434">
+<label for="ollama-model" data-i18n="ollamaModel">模型名称</label><input type="text" id="ollama-model" name="ollama-model" spellcheck="false" autocomplete="off" value="qwen3:8b-local">
+<div class="actions"><button type="button" class="icon-btn" id="ollama-test" data-i18n-aria-label="ollamaTest" aria-label="测试 Ollama 翻译"><svg aria-hidden="true"><use href="#play"/></svg><span class="tip" aria-hidden="true" data-i18n="ollamaTest">测试 Ollama 翻译</span></button></div>
+</div>
+</div>
 <div class="provider-pane" id="pane-relay" hidden>
 <div class="provider-head"><div><strong>AgentRelay</strong><p class="hint" data-i18n="relayDesc">连接本机 AI 客户端，支持一键自动检测安装并交换令牌。</p></div><div class="provider-actions"><button type="button" id="relay-auto" data-i18n="relayAutoEnable">一键启用</button><input id="relay-enabled" class="switch" type="checkbox" role="switch" aria-label="AgentRelay"></div></div>
 <div id="binding">
@@ -82,11 +91,11 @@
 <h2 id="scenes-title"><svg aria-hidden="true"><use href="#sliders"/></svg><span data-i18n="navScenes">引擎选择</span></h2>
 <p class="hint scenes-intro" data-i18n="multiEngineScope">各场景将独立使用各自所选的翻译引擎。</p>
 <div class="scene-list">
-<div class="scene-row"><div><label for="engine" data-i18n="postEngineLabel">帖子翻译</label><p class="hint" data-i18n="postSceneHint">X 首页、详情页与时间线推文</p></div><select id="engine"><option value="google">Google Translate</option><option value="gemini">Gemini API</option><option value="relay">AgentRelay</option></select></div>
-<div class="scene-row"><div><label for="engine-article" data-i18n="articleEngineLabel">文章翻译</label><p class="hint" data-i18n="articleSceneHint">仅文章详情，按滚动到的正文块翻译并缓存</p></div><select id="engine-article"><option value="google">Google Translate</option><option value="gemini">Gemini API</option><option value="relay">AgentRelay</option></select></div>
-<div class="scene-row"><div><label for="engine-reply" data-i18n="replyEngineLabel">评论翻译</label><p class="hint" data-i18n="replySceneHint">发评输入框实时预览与拦截发送</p></div><select id="engine-reply"><option value="google">Google Translate</option><option value="gemini">Gemini API</option><option value="relay">AgentRelay</option></select></div>
-<div class="scene-row"><div><label for="engine-chat-incoming" data-i18n="chatIncomingEngineLabel">私信收到</label><p class="hint" data-i18n="chatInSceneHint">X Chat 收到的对方私信消息</p></div><select id="engine-chat-incoming"><option value="google">Google Translate</option><option value="gemini">Gemini API</option><option value="relay">AgentRelay</option></select></div>
-<div class="scene-row"><div><label for="engine-chat-outgoing" data-i18n="chatOutgoingEngineLabel">私信发送</label><p class="hint" data-i18n="chatOutSceneHint">X Chat 输入框发送前译文预览</p></div><select id="engine-chat-outgoing"><option value="google">Google Translate</option><option value="gemini">Gemini API</option><option value="relay">AgentRelay</option></select></div>
+<div class="scene-row"><div><label for="engine" data-i18n="postEngineLabel">帖子翻译</label><p class="hint" data-i18n="postSceneHint">X 首页、详情页与时间线推文</p></div><select id="engine"><option value="google">Google Translate</option><option value="gemini">Gemini API</option><option value="ollama">Ollama</option><option value="relay">AgentRelay</option></select></div>
+<div class="scene-row"><div><label for="engine-article" data-i18n="articleEngineLabel">文章翻译</label><p class="hint" data-i18n="articleSceneHint">仅文章详情，按滚动到的正文块翻译并缓存</p></div><select id="engine-article"><option value="google">Google Translate</option><option value="gemini">Gemini API</option><option value="ollama">Ollama</option><option value="relay">AgentRelay</option></select></div>
+<div class="scene-row"><div><label for="engine-reply" data-i18n="replyEngineLabel">评论翻译</label><p class="hint" data-i18n="replySceneHint">发评输入框实时预览与拦截发送</p></div><select id="engine-reply"><option value="google">Google Translate</option><option value="gemini">Gemini API</option><option value="ollama">Ollama</option><option value="relay">AgentRelay</option></select></div>
+<div class="scene-row"><div><label for="engine-chat-incoming" data-i18n="chatIncomingEngineLabel">私信收到</label><p class="hint" data-i18n="chatInSceneHint">X Chat 收到的对方私信消息</p></div><select id="engine-chat-incoming"><option value="google">Google Translate</option><option value="gemini">Gemini API</option><option value="ollama">Ollama</option><option value="relay">AgentRelay</option></select></div>
+<div class="scene-row"><div><label for="engine-chat-outgoing" data-i18n="chatOutgoingEngineLabel">私信发送</label><p class="hint" data-i18n="chatOutSceneHint">X Chat 输入框发送前译文预览</p></div><select id="engine-chat-outgoing"><option value="google">Google Translate</option><option value="gemini">Gemini API</option><option value="ollama">Ollama</option><option value="relay">AgentRelay</option></select></div>
 </div>
 <div class="actions"><button type="button" class="primary" id="save-scenes" data-i18n="saveScenes">保存场景分配</button></div>
 <p role="status" id="scenes-feedback"></p>

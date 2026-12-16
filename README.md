@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [Español](README.es.md)
 
-**Version:** `1.8.0` · **Chrome Web Store:** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **Website:** [goodexts.com/x-chat-translator](https://goodexts.com/x-chat-translator)
+**Version:** `1.9.7` · **Chrome Web Store:** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **Website:** [goodexts.com/x-chat-translator](https://goodexts.com/x-chat-translator)
 
 A Chrome MV3 extension for **X (Twitter)** that keeps your original text intact while translating **timeline posts**, **reply drafts**, **incoming DMs**, and **outgoing DMs** — with independent engine routing across all five scenes.
 
@@ -52,3 +52,7 @@ Quick toggles and language selectors with `?` hover tooltips in the toolbar popu
   node tests/replies.test.cjs
   powershell -ExecutionPolicy Bypass -File tools/package.ps1
   ```
+
+## Local Ollama translation
+
+Choose **Ollama** in translation settings, enter `http://127.0.0.1:11434` and an installed model name (this machine uses `qwen3:8b-local`). Test, save, then assign Ollama to the desired scenes. Requests use the native `/api/chat` endpoint with `think: false`, `stream: false`, and no API key. Only localhost HTTP addresses are accepted. Translation caches distinguish the model and article blocks; no source text goes to a cloud translator when Ollama is selected. A cold model may need up to 120 seconds. No-thinking support depends on the selected model; reasoning output is rejected visibly. Before connecting from Chrome, set `OLLAMA_ORIGINS="chrome-extension://*"` and restart Ollama to avoid HTTP 403 CORS rejections.

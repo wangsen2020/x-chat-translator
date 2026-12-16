@@ -46,6 +46,7 @@ const path = require('node:path');
       };
       window.changeSettings = changes => settingsListeners.forEach(fn => fn(changes, 'local'));
     });
+    await page.addScriptTag({ path: path.join(__dirname, '..', 'dom-adapter.js') });
     await page.addScriptTag({ path: path.join(__dirname, '..', 'i18n.js') });
     await page.addScriptTag({ path: path.join(__dirname, '..', 'posts.js') });
     await page.addStyleTag({ path: path.join(__dirname, '..', 'posts.css') });
