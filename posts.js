@@ -65,7 +65,7 @@
   function fail(r, error) {
     if (!current(r)) return;
     settle(r);
-    r.label.textContent = t(error?.startsWith('relay') || error?.startsWith('gemini') ? error : 'postFailed');
+    r.label.textContent = t(error?.startsWith('relay') || error?.startsWith('gemini') || error?.startsWith('ollama') ? error : 'postFailed');
     r.retry.hidden = false;
     r.retry.textContent = t(r.parts?.some(part=>part.receipt) ? 'checkResult' : 'retry');
   }
@@ -146,8 +146,8 @@
       let translations, error;
       try {
         const payload = {items,language,revision:batchEngine.revision,scene};
-        if (batchEngine.kind === 'gemini') {
-          const fresh = await XCTRelay.message('XCT_GEMINI_BATCH', payload);
+        if ((batchEngine.kind === 'gemini' || batchEngine.kind === 'ollama')) {
+          const fresh = await XCTRelay.message(batchEngine.kind === 'ollama' ? 'XCT_OLLAMA_BATCH' : 'XCT_GEMINI_BATCH', payload);
           translations = new Map(fresh.map(item=>[item.id,item.translation]));
         } else {
           const hits = receipt ? [] : await XCTRelay.message('XCT_BATCH_LOOKUP',payload);
@@ -251,11 +251,11 @@
     articlesDirty = false;
     const candidates = new Set();
     if (enabled && articleDetail()) {
-      document.querySelectorAll(articleSelector).forEach(block => {
+      XCTDom.findArticleBlocks(document).forEach(block => {
         // Media/embed sections can contain captions or nested posts. Only
         // direct textual Draft blocks own article translation, never parents.
         if (!block.matches('div,li,h1,h2,h3,h4,h5,h6,blockquote') ||
-            block.parentElement.closest('[data-block="true"]') || block.closest('[contenteditable="true"]')) return;
+            block.parentElement.closest('[data-block="true"]')) return;
         const node = block.querySelector(':scope > .public-DraftStyleDefault-block');
         if (node) candidates.add(node);
       });
@@ -279,8 +279,10 @@
       else if (r.article && r.deferred) readArticleBlock(r.node);
     }
     if (!enabled || inChat()) return;
-    document.querySelectorAll(selector).forEach(node=>{
-      if (records.has(node) || node.closest('[contenteditable="true"], [data-testid="twitterArticleRichTextView"], a') || node.parentElement?.closest('div[dir="auto"][lang]')) return;
+    const postNodes = XCTDom.findPostTexts(document);
+    XCTDom.checkPostsHealth(postNodes.length);
+    postNodes.forEach(node=>{
+      if (records.has(node)) return;
       const box = node.getBoundingClientRect();
       if (!box.width || !box.height || box.bottom < 0 || box.top > innerHeight) return;
       const source = sourceText(node);

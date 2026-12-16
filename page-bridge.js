@@ -57,8 +57,8 @@
     if (typeof id !== 'string' || typeof source !== 'string' || typeof translated !== 'string') return;
     sending = true;
     try {
-      const host = document.querySelector('[data-testid="xchatEmbedRoute"]');
-      const input = host?.shadowRoot?.querySelector('[data-testid="dm-composer-textarea"]');
+      const host = XCTDom.query('dmRoute');
+      const input = XCTDom.query('dmInput', host?.shadowRoot);
       if (!input || !source || !translated || input.value !== source || location.pathname !== conversation) {
         throw new Error('draftChanged');
       }

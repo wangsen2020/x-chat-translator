@@ -49,41 +49,46 @@
   function context(editorId) {
     if (!/^[a-z0-9-]{1,80}$/.test(editorId || '')) return null;
     const input = document.querySelector(`[data-xct-reply-id="${editorId}"]`);
-    if (!input?.isConnected || !input.matches('[contenteditable="true"][data-testid^="tweetTextarea_"]')) return null;
-    let fiber = input[Object.keys(input).find(key => key.startsWith('__reactFiber$'))];
+    if (!input?.isConnected || !XCTDom.matches(input, 'composerInput')) return null;
     let source, post, kind = 'reply';
-    findContext: for (let depth = 0; fiber && depth < 180; depth++, fiber = fiber.return) {
-      for (const p of [fiber.memoizedProps, fiber.alternate?.memoizedProps]) {
-      if (!p || typeof p !== 'object') continue;
-      if (p.editorState?.getCurrentContent) {
-        const candidate = p.editorState.getCurrentContent().getPlainText();
-        if (typeof input.innerText !== 'string' || normalize(candidate) === normalize(input.innerText)) source = candidate;
+    if (input.tagName === 'TEXTAREA') {
+      source = input.value || '';
+      const fallback = XCTDom.findStatusContext(input);
+      if (fallback) {
+        post = { id_str: fallback.postId, lang: fallback.language, full_text: fallback.postText };
+        kind = fallback.kind;
       }
-      if (p.inReplyToStatusId && p.inReplyToStatus && String(p.inReplyToStatus.id_str) === String(p.inReplyToStatusId)) {
-        post = p.inReplyToStatus; kind = 'reply'; break findContext;
-      }
-      const quoted = p.quotedStatus || p.quotedTweet;
-      const quotedId = p.quotedStatusId || p.quotedTweetId;
-      if (quotedId && quoted && String(quoted.id_str || quoted.rest_id) === String(quotedId)) {
-        post = {...quoted, id_str:String(quotedId)}; kind = 'quote'; break findContext;
-      }
-      // X's quote dialog keeps its attachment in composerData rather than
-      // inReplyToStatus or a rendered article. Bind to this editor's index
-      // so another composer cannot supply the quote target. composer.text can
-      // lag behind Draft.js; the live editorState above owns the draft text.
-      const index = Number(input.getAttribute('data-testid')?.match(/^tweetTextarea_(\d+)$/)?.[1]);
-      const composer = Number.isInteger(index) && Array.isArray(p.composerData) ? p.composerData[index] : null;
-      if (composer?.quotedStatus?.id_str && typeof source === 'string') {
-        post = composer.quotedStatus; kind = 'quote'; break findContext;
-      }
+    } else {
+      let fiber = input[Object.keys(input).find(key => key.startsWith('__reactFiber$'))];
+      findContext: for (let depth = 0; fiber && depth < 180; depth++, fiber = fiber.return) {
+        for (const p of [fiber.memoizedProps, fiber.alternate?.memoizedProps]) {
+        if (!p || typeof p !== 'object') continue;
+        if (p.editorState?.getCurrentContent) {
+          const candidate = p.editorState.getCurrentContent().getPlainText();
+          if (typeof input.innerText !== 'string' || normalize(candidate) === normalize(input.innerText)) source = candidate;
+        }
+        if (p.inReplyToStatusId && p.inReplyToStatus && String(p.inReplyToStatus.id_str) === String(p.inReplyToStatusId)) {
+          post = p.inReplyToStatus; kind = 'reply'; break findContext;
+        }
+        const quoted = p.quotedStatus || p.quotedTweet;
+        const quotedId = p.quotedStatusId || p.quotedTweetId;
+        if (quotedId && quoted && String(quoted.id_str || quoted.rest_id) === String(quotedId)) {
+          post = {...quoted, id_str:String(quotedId)}; kind = 'quote'; break findContext;
+        }
+        // X's quote dialog keeps its attachment in composerData rather than
+        // inReplyToStatus or a rendered article. Bind to this editor's index
+        // so another composer cannot supply the quote target. composer.text can
+        // lag behind Draft.js; the live editorState above owns the draft text.
+        const index = Number(input.getAttribute('data-testid')?.match(/^tweetTextarea_(\d+)$/)?.[1]);
+        const composer = Number.isInteger(index) && Array.isArray(p.composerData) ? p.composerData[index] : null;
+        if (composer?.quotedStatus?.id_str && typeof source === 'string') {
+          post = composer.quotedStatus; kind = 'quote'; break findContext;
+        }
+        }
       }
     }
     if (typeof source !== 'string' || !post || !/^\d+$/.test(post.id_str)) return null;
-    let button;
-    for (let parent = input.parentElement, depth = 0; parent && depth < 64; depth++, parent = parent.parentElement) {
-      const buttons = parent.querySelectorAll('[data-testid="tweetButton"],[data-testid="tweetButtonInline"]');
-      if (buttons.length === 1) {button = buttons[0]; break;}
-    }
+    const button = XCTDom.findComposerSubmit(input);
     if (!button) return null;
     button.dataset.xctReplyButton = editorId;
     return {input, button, kind, source:normalize(source), postId:post.id_str, language:post.lang || '', postText:post.full_text || ''};

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.8.1",
+  "version": "1.9.1",
   "description": "__MSG_extDesc__",
   "icons": {
     "16": "icons/icon-16.png",
@@ -37,6 +37,7 @@
         "https://x.com/*"
       ],
       "js": [
+        "dom-adapter.js",
         "page-bridge.js",
         "reply-bridge.js"
       ],
@@ -48,6 +49,7 @@
         "https://x.com/*"
       ],
       "js": [
+        "dom-adapter.js",
         "i18n.js",
         "content.js",
         "relay-client.js",
@@ -70,5 +72,6 @@
     "http://localhost/*",
     "https://generativelanguage.googleapis.com/*"
   ],
-  "homepage_url": "https://goodexts.com/x-chat-translator"
+  "homepage_url": "https://goodexts.com/x-chat-translator",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7EAYvv6z3hX/AEaPwtm+DoiyBmvXKDGA4U2kWhzCV9N5ASxt+61YyXFW3TBiF6sHD+QlBbpS+hxrC1cG4PvFtXvaDvbitbU3Ui3+j4a1+rrY32bsGBCRV5/wyFrlu9TPmdinXDfCG9H1ZQ9VhJ+fhtxCL7e9/El0LoNfrNZSkLmxGpoSYAdkOKTTiclvgcwBshkUvfoB0uuHa6IZ56jSjbu0RQ1FnvXdt4y43oj5EZG3r/xBiMI/2EBB2Kx0QDvbmYjVgfpl5kogRoM36aoFuKw7T77GiXKuTeZR9oP254ps71u1PikIinlXBdH8lDT1PO4fxPp67A6YWk5e4YwPjQIDAQAB"
 }

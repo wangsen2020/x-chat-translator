@@ -1,3 +1,14 @@
+# 1.9.1 · XTrans
+
+- 新增共享 DOM 适配层 `dom-adapter.js`（同时注入 `MAIN` 与 `ISOLATED` 世界），集中管理帖子、文章、回复输入框/发送按钮、DM 聊天等选择器。
+- 为帖子正文与新版 `data-composer="v1"` 回复输入框（`<textarea>` + `data-slot="xds-button"`）提供“主选择器 -> 特征降级”多级匹配策略。
+- 新增运行时 DOM 健壮性自检与降级/失配告警（`XCTDom.diagnostics` + `console.warn`）。
+
+# 1.9.0 · XTrans
+
+- Add local Ollama translation for all five scenes with `think: false` on every request.
+- Keep article block lazy translation and the shared bounded cache, separated by model, scene and no-thinking mode.
+
 # 1.8.1 · XTrans
 
 - 适配 X 新版帖子 DOM（`tweetText` testid 移除），恢复帖子翻译
