@@ -545,5 +545,35 @@
   },
   "articleTranslation": {
     "message": "Article block translation"
+  },
+  "ollamaHint": {
+    "message": "Local model translation with thinking disabled for every request."
+  },
+  "ollamaModel": {
+    "message": "Model name"
+  },
+  "ollamaTest": {
+    "message": "Test Ollama translation"
+  },
+  "ollamaConnected": {
+    "message": "Ollama is ready. Thinking is disabled."
+  },
+  "ollamaConfigError": {
+    "message": "Enter a localhost HTTP address and a valid model name."
+  },
+  "ollamaOffline": {
+    "message": "Cannot reach Ollama. Start Ollama and check the address."
+  },
+  "ollamaModelError": {
+    "message": "Model not found. Install it in Ollama or check the name."
+  },
+  "ollamaFailed": {
+    "message": "Ollama could not finish the translation. Check the model and try again."
+  },
+  "ollamaThinkingError": {
+    "message": "This model returned reasoning. Select a model that supports disabling thinking."
+  },
+  "ollamaOriginError": {
+    "message": "Ollama rejected the extension request (403). Set OLLAMA_ORIGINS=\"chrome-extension://*\" and restart Ollama."
   }
 }

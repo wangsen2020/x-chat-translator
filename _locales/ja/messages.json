@@ -545,5 +545,35 @@
   },
   "articleTranslation": {
     "message": "記事ブロックの翻訳"
+  },
+  "ollamaHint": {
+    "message": "すべてのリクエストで思考を無効にしてローカル翻訳します。"
+  },
+  "ollamaModel": {
+    "message": "モデル名"
+  },
+  "ollamaTest": {
+    "message": "Ollama 翻訳をテスト"
+  },
+  "ollamaConnected": {
+    "message": "Ollama に接続しました。思考は無効です。"
+  },
+  "ollamaConfigError": {
+    "message": "ローカル HTTP アドレスと有効なモデル名を入力してください。"
+  },
+  "ollamaOffline": {
+    "message": "Ollama に接続できません。起動してアドレスを確認してください。"
+  },
+  "ollamaModelError": {
+    "message": "モデルが見つかりません。インストールまたは名前を確認してください。"
+  },
+  "ollamaFailed": {
+    "message": "翻訳を完了できませんでした。モデルを確認して再試行してください。"
+  },
+  "ollamaThinkingError": {
+    "message": "思考が返されました。思考を無効にできるモデルを選択してください。"
+  },
+  "ollamaOriginError": {
+    "message": "Ollama が拡張機能のリクエストを拒否しました (403)。環境変数 OLLAMA_ORIGINS=\"chrome-extension://*\" を設定して Ollama を再起動してください。"
   }
 }

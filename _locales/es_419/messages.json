@@ -545,5 +545,35 @@
   },
   "articleTranslation": {
     "message": "Traducción de bloque del artículo"
+  },
+  "ollamaHint": {
+    "message": "Traducción local sin razonamiento en cada solicitud."
+  },
+  "ollamaModel": {
+    "message": "Nombre del modelo"
+  },
+  "ollamaTest": {
+    "message": "Probar traducción con Ollama"
+  },
+  "ollamaConnected": {
+    "message": "Ollama está listo, sin razonamiento."
+  },
+  "ollamaConfigError": {
+    "message": "Ingresa una dirección HTTP local y un modelo válido."
+  },
+  "ollamaOffline": {
+    "message": "No se puede conectar a Ollama. Inicia el servicio y verifica la dirección."
+  },
+  "ollamaModelError": {
+    "message": "Modelo no encontrado. Instálalo en Ollama o verifica el nombre."
+  },
+  "ollamaFailed": {
+    "message": "Ollama no pudo completar la traducción. Verifica el modelo e inténtalo de nuevo."
+  },
+  "ollamaThinkingError": {
+    "message": "El modelo devolvió razonamiento. Elige uno que permita desactivarlo."
+  },
+  "ollamaOriginError": {
+    "message": "Ollama rechazó la solicitud de la extensión (403). Configura OLLAMA_ORIGINS=\"chrome-extension://*\" y reinicia Ollama."
   }
 }
