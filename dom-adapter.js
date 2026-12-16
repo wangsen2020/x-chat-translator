@@ -212,8 +212,20 @@
 
     let textNode = null;
     if (scope) {
-      const candidates = findPostTexts(scope).filter((n) => !(form && form.contains(n)));
-      textNode = candidates[0] || safeQueryAll(scope, 'div[dir="auto"][lang]').find((n) => !(form && form.contains(n))) || null;
+      const outsideForm = (n) => !(form && form.contains(n)) && !n.closest('button, a');
+      const candidates = findPostTexts(scope).filter(outsideForm);
+      textNode = candidates[0] || safeQueryAll(scope, 'div[dir="auto"][lang], span[dir="auto"][lang]').find(outsideForm) || null;
+      if (!textNode) {
+        // Redesigned reply modal omits [lang] on some post blocks; pick the main textual block outside the form.
+        const blocks = safeQueryAll(scope, 'div[dir="auto"], span[dir="auto"]').filter((n) => {
+          if (!outsideForm(n)) return false;
+          if (n.parentElement?.closest('div[dir="auto"], span[dir="auto"]')) return false;
+          const txt = (n.textContent || '').trim();
+          return txt.length >= 4 && /\p{L}/u.test(txt) && !/^@\S+$/.test(txt) && !/^(回复|Replying to)\s+@/i.test(txt);
+        });
+        blocks.sort((a, b) => (b.textContent || '').length - (a.textContent || '').length);
+        textNode = blocks[0] || null;
+      }
     } else if (postId) {
       textNode = findPostTexts(document)[0] || null;
     }
