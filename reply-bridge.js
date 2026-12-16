@@ -107,8 +107,9 @@
     active = undefined;
     reply(operation.id, {ok, errorCode, tweetId});
   }
+  const CREATE_ORIGINS = new Set([location.origin, 'https://x.com', 'https://www.x.com', 'https://api.x.com', 'https://twitter.com', 'https://api.twitter.com']);
   function isCreate(url) {
-    try {const parsed = new URL(url, location.href); return parsed.origin === location.origin && /\/graphql\/[^/]+\/CreateTweet$/.test(parsed.pathname);}
+    try {const parsed = new URL(url, location.href); return CREATE_ORIGINS.has(parsed.origin) && /\/graphql\/[^/]+\/CreateTweet$/.test(parsed.pathname);}
     catch {return false;}
   }
   function targetMatches(vars, operation) {

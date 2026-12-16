@@ -1,3 +1,7 @@
+# 1.9.3 · XTrans
+
+- 修复新版 X（`x-web`）改用 `https://api.x.com/graphql/.../CreateTweet` 域名发送帖子/回复时，拦截器未匹配域名导致译文未替换且一直卡在“正在发送译文...”的问题。
+
 # 1.9.2 · XTrans
 
 - 修复新版 X 信息流弹窗回复框（`[role="dialog"]` 无 `/status/` 链接）与独立发帖框（`kind: 'post'`）无法挂载译文预览的问题。
