@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文** | [日本語](README.ja.md) | [Español](README.es.md)
 
-**当前版本：** `1.8.0` · **Chrome 应用商店：** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **官网：** [goodexts.com/zh/x-chat-translator](https://goodexts.com/zh/x-chat-translator)
+**当前版本：** `1.9.7` · **Chrome 应用商店：** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **官网：** [goodexts.com/zh/x-chat-translator](https://goodexts.com/zh/x-chat-translator)
 
 专为 **X (Twitter)** 打造的 Chrome MV3 翻译插件：保留原文不变，支持**帖子双语翻译**、**评论发送前实时预览**、**X Chat 收到私信即译**与**发送前译文预览**，并支持五个场景独立拆分配置翻译引擎。
 
@@ -55,3 +55,7 @@
   node tests/replies.test.cjs
   powershell -ExecutionPolicy Bypass -File tools/package.ps1
   ```
+
+## Ollama 本地无思考翻译
+
+在翻译引擎中选择 **Ollama**，填写 `http://127.0.0.1:11434` 和已安装的模型名（本机为 `qwen3:8b-local`），测试并保存，再在引擎选择中分配场景。原生 `/api/chat` 请求固定 `think: false`、`stream: false`，无需 Key。仅允许本机 HTTP 地址。缓存区分模型，文章仍按可见正文块懒翻译。所选场景的文本仅发送至本机 Ollama；模型首次加载可能需等待最多 120 秒。返回思考内容的模型会明确报错。Chrome 扩展直连前请先配置环境变量 `OLLAMA_ORIGINS="chrome-extension://*"` 并重启 Ollama，避免遇到 HTTP 403 跨域拒绝。

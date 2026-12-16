@@ -49,41 +49,47 @@
   function context(editorId) {
     if (!/^[a-z0-9-]{1,80}$/.test(editorId || '')) return null;
     const input = document.querySelector(`[data-xct-reply-id="${editorId}"]`);
-    if (!input?.isConnected || !input.matches('[contenteditable="true"][data-testid^="tweetTextarea_"]')) return null;
-    let fiber = input[Object.keys(input).find(key => key.startsWith('__reactFiber$'))];
+    if (!input?.isConnected || !XCTDom.matches(input, 'composerInput')) return null;
     let source, post, kind = 'reply';
-    findContext: for (let depth = 0; fiber && depth < 180; depth++, fiber = fiber.return) {
-      for (const p of [fiber.memoizedProps, fiber.alternate?.memoizedProps]) {
-      if (!p || typeof p !== 'object') continue;
-      if (p.editorState?.getCurrentContent) {
-        const candidate = p.editorState.getCurrentContent().getPlainText();
-        if (typeof input.innerText !== 'string' || normalize(candidate) === normalize(input.innerText)) source = candidate;
+    if (input.tagName === 'TEXTAREA') {
+      source = input.value || '';
+      const fallback = XCTDom.findStatusContext(input);
+      if (fallback) {
+        post = { id_str: fallback.postId, lang: fallback.language, full_text: fallback.postText };
+        kind = fallback.kind;
       }
-      if (p.inReplyToStatusId && p.inReplyToStatus && String(p.inReplyToStatus.id_str) === String(p.inReplyToStatusId)) {
-        post = p.inReplyToStatus; kind = 'reply'; break findContext;
-      }
-      const quoted = p.quotedStatus || p.quotedTweet;
-      const quotedId = p.quotedStatusId || p.quotedTweetId;
-      if (quotedId && quoted && String(quoted.id_str || quoted.rest_id) === String(quotedId)) {
-        post = {...quoted, id_str:String(quotedId)}; kind = 'quote'; break findContext;
-      }
-      // X's quote dialog keeps its attachment in composerData rather than
-      // inReplyToStatus or a rendered article. Bind to this editor's index
-      // so another composer cannot supply the quote target. composer.text can
-      // lag behind Draft.js; the live editorState above owns the draft text.
-      const index = Number(input.getAttribute('data-testid')?.match(/^tweetTextarea_(\d+)$/)?.[1]);
-      const composer = Number.isInteger(index) && Array.isArray(p.composerData) ? p.composerData[index] : null;
-      if (composer?.quotedStatus?.id_str && typeof source === 'string') {
-        post = composer.quotedStatus; kind = 'quote'; break findContext;
-      }
+    } else {
+      let fiber = input[Object.keys(input).find(key => key.startsWith('__reactFiber$'))];
+      findContext: for (let depth = 0; fiber && depth < 180; depth++, fiber = fiber.return) {
+        for (const p of [fiber.memoizedProps, fiber.alternate?.memoizedProps]) {
+        if (!p || typeof p !== 'object') continue;
+        if (p.editorState?.getCurrentContent) {
+          const candidate = p.editorState.getCurrentContent().getPlainText();
+          if (typeof input.innerText !== 'string' || normalize(candidate) === normalize(input.innerText)) source = candidate;
+        }
+        if (p.inReplyToStatusId && p.inReplyToStatus && String(p.inReplyToStatus.id_str) === String(p.inReplyToStatusId)) {
+          post = p.inReplyToStatus; kind = 'reply'; break findContext;
+        }
+        const quoted = p.quotedStatus || p.quotedTweet;
+        const quotedId = p.quotedStatusId || p.quotedTweetId;
+        if (quotedId && quoted && String(quoted.id_str || quoted.rest_id) === String(quotedId)) {
+          post = {...quoted, id_str:String(quotedId)}; kind = 'quote'; break findContext;
+        }
+        // X's quote dialog keeps its attachment in composerData rather than
+        // inReplyToStatus or a rendered article. Bind to this editor's index
+        // so another composer cannot supply the quote target. composer.text can
+        // lag behind Draft.js; the live editorState above owns the draft text.
+        const index = Number(input.getAttribute('data-testid')?.match(/^tweetTextarea_(\d+)$/)?.[1]);
+        const composer = Number.isInteger(index) && Array.isArray(p.composerData) ? p.composerData[index] : null;
+        if (composer?.quotedStatus?.id_str && typeof source === 'string') {
+          post = composer.quotedStatus; kind = 'quote'; break findContext;
+        }
+        }
       }
     }
-    if (typeof source !== 'string' || !post || !/^\d+$/.test(post.id_str)) return null;
-    let button;
-    for (let parent = input.parentElement, depth = 0; parent && depth < 64; depth++, parent = parent.parentElement) {
-      const buttons = parent.querySelectorAll('[data-testid="tweetButton"],[data-testid="tweetButtonInline"]');
-      if (buttons.length === 1) {button = buttons[0]; break;}
-    }
+    if (typeof source !== 'string' || !post) return null;
+    if (input.tagName !== 'TEXTAREA' && !/^\d+$/.test(post.id_str)) return null;
+    const button = XCTDom.findComposerSubmit(input);
     if (!button) return null;
     button.dataset.xctReplyButton = editorId;
     return {input, button, kind, source:normalize(source), postId:post.id_str, language:post.lang || '', postText:post.full_text || ''};
@@ -101,12 +107,18 @@
     active = undefined;
     reply(operation.id, {ok, errorCode, tweetId});
   }
+  const CREATE_ORIGINS = new Set([location.origin, 'https://x.com', 'https://www.x.com', 'https://api.x.com', 'https://twitter.com', 'https://api.twitter.com']);
   function isCreate(url) {
-    try {const parsed = new URL(url, location.href); return parsed.origin === location.origin && /\/graphql\/[^/]+\/CreateTweet$/.test(parsed.pathname);}
+    try {const parsed = new URL(url, location.href); return CREATE_ORIGINS.has(parsed.origin) && /\/graphql\/[^/]+\/CreateTweet$/.test(parsed.pathname);}
     catch {return false;}
   }
   function targetMatches(vars, operation) {
-    if (operation.kind !== 'quote') return String(vars?.reply?.in_reply_to_tweet_id) === operation.postId;
+    if (operation.kind === 'post') return !vars?.reply?.in_reply_to_tweet_id && !vars?.attachment_url;
+    if (operation.kind !== 'quote') {
+      return operation.postId
+        ? String(vars?.reply?.in_reply_to_tweet_id) === operation.postId
+        : Boolean(vars?.reply?.in_reply_to_tweet_id);
+    }
     if (vars?.reply?.in_reply_to_tweet_id) return false;
     try {
       const url = new URL(vars.attachment_url);
@@ -129,7 +141,7 @@
   function result(operation, status, data) {
     const raw = data?.data?.create_tweet?.tweet_results?.result;
     const tweet = raw?.tweet || raw;
-    if (/^\d+$/.test(tweet?.rest_id || '') && (!tweet.legacy?.in_reply_to_status_id_str ||
+    if (/^\d+$/.test(tweet?.rest_id || '') && (!operation.postId || !tweet.legacy?.in_reply_to_status_id_str ||
         tweet.legacy.in_reply_to_status_id_str === operation.postId)) {
       finish(operation, true, undefined, tweet.rest_id);
     } else if ((status >= 400 && status < 500) || (Array.isArray(data?.errors) && data.errors.length && !raw)) {

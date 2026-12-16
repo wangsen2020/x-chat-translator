@@ -123,7 +123,7 @@ const SCENE_KEYS = {
   chatIncoming: 'chatIncomingEngine',
   chatOutgoing: 'chatOutgoingEngine',
 };
-const VALID_KINDS = new Set(['google', 'gemini', 'relay']);
+const VALID_KINDS = new Set(['google', 'gemini', 'relay', 'ollama']);
 
 async function settings(scene = 'post') {
   const key = SCENE_KEYS[scene] || 'postEngine';
@@ -162,6 +162,11 @@ async function save(message) {
     const usesRelay = Object.values(scenes).includes('relay');
     const usesGemini = Object.values(scenes).includes('gemini');
     const writes = [];
+    const ollama = message.ollama ? XCTOllama.normalize(message.ollama) : null;
+    if (Object.values(scenes).includes('ollama') && !ollama) {
+      const local = await chrome.storage.local.get('ollamaConfig');
+      if (!local.ollamaConfig) throw Error('ollamaConfigError');
+    }
     if (usesRelay) {
       const bound = binding(message.draft);
       writes.push(['binding:' + revision, bound], ['binding:saved', bound]);
@@ -187,6 +192,7 @@ async function save(message) {
     }
     if (writes.length) await write(writes);
     await chrome.storage.local.set({
+      ...(ollama && {ollamaConfig:ollama}),
       postEngine: { kind: scenes.post, revision },
       articleEngine: { kind: scenes.article, revision },
       replyEngine: { kind: scenes.reply, revision },
@@ -361,7 +367,11 @@ chrome.runtime.onMessage.addListener((m,sender,reply) => {
       return navigator.locks.request('xct-settings', async () => {
         const current = await settings(m.scene);
         const revision = current.revision || crypto.randomUUID();
-        if (m.kind === 'gemini') {
+        if (m.kind === 'ollama') {
+          const local = await chrome.storage.local.get('ollamaConfig');
+          if (!local.ollamaConfig) throw Error('ollamaConfigError');
+          XCTOllama.normalize(local.ollamaConfig);
+        } else if (m.kind === 'gemini') {
           const gem = await get('gemini:config');
           if (!gem?.apiKey?.trim()) throw Error('geminiConfigError');
         } else if (m.kind === 'relay') {
@@ -383,7 +393,7 @@ chrome.runtime.onMessage.addListener((m,sender,reply) => {
       const scenes = await allSettings();
       const rev = Object.values(scenes).find(s => s.kind === 'relay' && s.revision)?.revision || scenes.post.revision;
       const draft = (rev && await get('binding:' + rev)) || await get('binding:saved');
-      return {state:scenes.post,scenes,draft,gemini:await get('gemini:config')};
+      return {state:scenes.post,scenes,draft,gemini:await get('gemini:config'),ollama:(await chrome.storage.local.get('ollamaConfig')).ollamaConfig};
     }
     if (m.type === 'XCT_BATCH_LOOKUP') {
       checkItems(m);
@@ -396,6 +406,6 @@ chrome.runtime.onMessage.addListener((m,sender,reply) => {
     if (!/^[0-9a-f-]{36}$/.test(m.jobId)) throw Error('relayInvalid');
     const owner = options ? 'options' : 'tab:' + sender.tab.id;
     return m.type === 'XCT_BATCH_START' ? start(m,owner,options) : query(m.jobId,owner);
-  })().then(value=>reply({ok:true,value}), error=>reply({ok:false,error:/^(?:relay|gemini)[A-Z]\w+$/.test(error.message) ? error.message : 'relayOffline'}));
+  })().then(value=>reply({ok:true,value}), error=>reply({ok:false,error:/^(?:relay|gemini|ollama)[A-Z]\w+$/.test(error.message) ? error.message : 'relayOffline'}));
   return true;
 });

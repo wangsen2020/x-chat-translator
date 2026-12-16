@@ -1,3 +1,42 @@
+# 1.9.7 · XTrans
+
+- 收敛回复上下文提取时的排除范围至输入框包装容器本身（不再排除整个 `<form>` 或 `[data-composer]`），彻底修复信息流弹窗回复无法读取原帖语种的问题。
+
+# 1.9.6 · XTrans
+
+- 修复新版回复弹窗（`in_reply_to`）中 `<form>` 同时包裹原帖与 `[data-composer]` 导致 `postText`/`language` 提取被过滤、无法识别原帖语种与 `postId` 的问题。
+
+# 1.9.5 · XTrans
+
+- 修复在带引用帖（`embedded-tweet-frame`）的帖子下回复时误取引用帖 `postId`、导致提交校验报“草稿或回复对象已变化”无法发送的问题。
+
+# 1.9.4 · XTrans
+
+- 修复新版回复弹窗原帖缺少 `lang` 属性时无法提取原帖正文、导致“跟随帖子”语言识别失败（提示“无法确认帖子语言”）从而无法回车发送的问题。
+
+# 1.9.3 · XTrans
+
+- 修复新版 X（`x-web`）改用 `https://api.x.com/graphql/.../CreateTweet` 域名发送帖子/回复时，拦截器未匹配域名导致译文未替换且一直卡在“正在发送译文...”的问题。
+
+# 1.9.2 · XTrans
+
+- 修复新版 X 信息流弹窗回复框（`[role="dialog"]` 无 `/status/` 链接）与独立发帖框（`kind: 'post'`）无法挂载译文预览的问题。
+
+# 1.9.1 · XTrans
+
+- 新增共享 DOM 适配层 `dom-adapter.js`（同时注入 `MAIN` 与 `ISOLATED` 世界），集中管理帖子、文章、回复输入框/发送按钮、DM 聊天等选择器。
+- 为帖子正文与新版 `data-composer="v1"` 回复输入框（`<textarea>` + `data-slot="xds-button"`）提供“主选择器 -> 特征降级”多级匹配策略。
+- 新增运行时 DOM 健壮性自检与降级/失配告警（`XCTDom.diagnostics` + `console.warn`）。
+
+# 1.9.0 · XTrans
+
+- Add local Ollama translation for all five scenes with `think: false` on every request.
+- Keep article block lazy translation and the shared bounded cache, separated by model, scene and no-thinking mode.
+
+# 1.8.1 · XTrans
+
+- 适配 X 新版帖子 DOM（`tweetText` testid 移除），恢复帖子翻译
+
 # 1.8.0 · XTrans
 
 - Add an Article translation category: collect only visible text blocks in article details, reuse per-block persistent caches, and keep article/post cache namespaces and engine assignments separate. Existing configurations inherit the post engine.

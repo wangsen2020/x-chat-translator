@@ -103,7 +103,7 @@
   async function resolveTranslation(entry) {
     if (entry.text) return entry.text;
     if (entry.promise) return entry.promise;
-    const serialized = entry.kind === 'relay' || entry.kind === 'gemini';
+    const serialized = entry.kind === 'relay' || (entry.kind === 'gemini' || entry.kind === 'ollama');
     if (serialized && aiBusy) return null;
     if (serialized) aiBusy = true;
     entry.promise = (async () => {
@@ -111,8 +111,8 @@
       const items = XCTRelay.split(entry.source).map((text, i) => ({id:'reply_' + i, text}));
       if (!XCTRelay.fits(items, entry.language)) throw Error('invalidTranslation');
       const payload = {items, language:entry.language, revision:entry.revision, scene:'reply'};
-      if (entry.kind === 'gemini') {
-        const result = await XCTRelay.message('XCT_GEMINI_BATCH', payload);
+      if ((entry.kind === 'gemini' || entry.kind === 'ollama')) {
+        const result = await XCTRelay.message(entry.kind === 'ollama' ? 'XCT_OLLAMA_BATCH' : 'XCT_GEMINI_BATCH', payload);
         const values = new Map(result.map(item => [item.id, item.translation]));
         if (items.some(item => !values.get(item.id))) throw Error('relayInvalid');
         return items.map(item => values.get(item.id)).join('');
@@ -177,7 +177,7 @@
     } catch (error) {
       if (!current(r, key)) return;
       r.pendingSend = false; r.state = 'error';
-      r.error = error.message?.startsWith('relay') || error.message?.startsWith('gemini') || ['invalidTranslation','emptyTranslation'].includes(error.message) ? error.message : 'translationFailed';
+      r.error = error.message?.startsWith('relay') || error.message?.startsWith('gemini') || error.message?.startsWith('ollama') || ['invalidTranslation','emptyTranslation'].includes(error.message) ? error.message : 'translationFailed';
       clearTimeout(r.slowTimer); render(r);
     }
   }
@@ -273,7 +273,7 @@
     root.querySelector('.engine-label span').textContent = t('replyEngineShort');
     root.querySelector('.intercept span').textContent = t('replyIntercept');
     r.select.replaceChildren(new Option(t('replyAuto'), 'auto'), ...languages.map(([code, name]) => new Option(name, code)));
-    r.engineSelect.replaceChildren(new Option('Google Translate', 'google'), new Option('Gemini API', 'gemini'), new Option('AgentRelay', 'relay'));
+    r.engineSelect.replaceChildren(new Option('Google Translate', 'google'), new Option('Gemini API', 'gemini'), new Option('Ollama', 'ollama'), new Option('AgentRelay', 'relay'));
     r.select.onchange = () => save({replyTargetLanguage:r.select.value});
     r.engineSelect.onchange = async () => {
       const nextKind = r.engineSelect.value;
@@ -299,8 +299,8 @@
     }
     // X measures RichTextInputContainer itself; children there can be clipped or affect its height.
     // The label's outer row sits in the native composer's column, before attachments and toolbar.
-    const label = input.closest('[data-testid$="_label"]');
-    (label?.parentElement || input.closest('.DraftEditor-root') || input).after(host);
+    const anchor = XCTDom.findComposerMountAnchor(input);
+    (anchor || input).after(host);
     records.set(input, r); update(r); detect(r);
     return r;
   }
@@ -312,14 +312,7 @@
   }
   function alignToolbar(r) {
     let toolbar;
-    if (enabled) {
-      for (let ancestor = r.host.parentElement; ancestor && !ancestor.matches('main,body'); ancestor = ancestor.parentElement) {
-        const toolbars = ancestor.querySelectorAll('[data-testid="toolBar"]');
-        if (!toolbars.length) continue;
-        if (toolbars.length === 1 && ancestor.querySelectorAll('[contenteditable="true"][data-testid^="tweetTextarea_"]').length === 1) toolbar = toolbars[0];
-        break;
-      }
-    }
+    if (enabled) toolbar = XCTDom.findComposerToolbar(r.input);
     if (toolbar === r.toolbar) return;
     r.toolbar?.removeAttribute('data-xct-reply-toolbar');
     if (toolbar) toolbar.setAttribute('data-xct-reply-toolbar', '');
@@ -331,7 +324,9 @@
     if (!service.available()) {stop(); return;}
     for (const r of records.values()) if (!r.input.isConnected || !r.host.isConnected) remove(r);
     if (!enabled) return;
-    document.querySelectorAll('[contenteditable="true"][data-testid^="tweetTextarea_"]').forEach(input => {
+    const inputs = XCTDom.findComposerInputs(document);
+    XCTDom.checkComposerHealth(inputs.length);
+    inputs.forEach(input => {
       input.dataset.xctReplyId ||= crypto.randomUUID();
       const info = context(input), r = records.get(input);
       if (!info) {if (r) remove(r); return;}
@@ -347,12 +342,12 @@
   const prevent = event => {event.preventDefault(); event.stopImmediatePropagation();};
   function hasTypeahead(input) {
     if (input.getAttribute('aria-expanded') === 'true') return true;
-    const option = document.querySelector('[data-testid^="typeaheadDropdown"] [role="option"], [data-testid="TypeaheadUser"]');
+    const option = XCTDom.query('typeaheadOption');
     return Boolean(option && option.getBoundingClientRect().height > 0);
   }
   function onKey(event) {
     if (!enabled || !intercept || event.key !== 'Enter' || event.shiftKey || event.altKey || event.isComposing || event.keyCode === 229) return;
-    const input = event.target.closest?.('[contenteditable="true"][data-testid^="tweetTextarea_"]');
+    const input = XCTDom.closest(event.target, 'composerInput');
     if (!input || hasTypeahead(input)) return;
     if (!ready) {if (refreshInput(input)?.context.source.trim()) prevent(event); return;}
     const r = refreshInput(input);
@@ -362,7 +357,7 @@
     // Automation (including XFollower's quote publisher) already owns its
     // reviewed text. Only a direct user click opts into translated sending.
     if (!event.isTrusted || !enabled || !intercept) return;
-    const button = event.target.closest?.('[data-testid="tweetButton"],[data-testid="tweetButtonInline"]');
+    const button = XCTDom.closest(event.target, 'composerSubmit');
     if (!button) return;
     scan();
     for (const r of records.values()) {

@@ -545,5 +545,35 @@
   },
   "articleTranslation": {
     "message": "文章分块翻译"
+  },
+  "ollamaHint": {
+    "message": "本机模型翻译，每次请求关闭思考。"
+  },
+  "ollamaModel": {
+    "message": "模型名称"
+  },
+  "ollamaTest": {
+    "message": "测试 Ollama 翻译"
+  },
+  "ollamaConnected": {
+    "message": "Ollama 翻译正常，思考已关闭。"
+  },
+  "ollamaConfigError": {
+    "message": "请填写本机 HTTP 地址和有效的模型名称。"
+  },
+  "ollamaOffline": {
+    "message": "无法连接 Ollama，请启动服务并检查地址。"
+  },
+  "ollamaModelError": {
+    "message": "找不到模型，请先在 Ollama 安装或检查名称。"
+  },
+  "ollamaFailed": {
+    "message": "Ollama 未能完成翻译，请检查模型后重试。"
+  },
+  "ollamaThinkingError": {
+    "message": "此模型仍返回思考内容，请改用支持关闭思考的模型。"
+  },
+  "ollamaOriginError": {
+    "message": "Ollama 拒绝了扩展请求（403）。请设置环境变量 OLLAMA_ORIGINS=\"chrome-extension://*\" 并重启 Ollama。"
   }
 }
