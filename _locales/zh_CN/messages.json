@@ -575,5 +575,8 @@
   },
   "ollamaOriginError": {
     "message": "Ollama 拒绝了扩展请求（403）。请设置环境变量 OLLAMA_ORIGINS=\"chrome-extension://*\" 并重启 Ollama。"
+  },
+  "ollamaPermissionDenied": {
+    "message": "请允许扩展访问本机 Ollama 地址（127.0.0.1 或 localhost）。"
   }
 }

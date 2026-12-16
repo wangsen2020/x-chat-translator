@@ -1,3 +1,7 @@
+# 1.9.8 · XTrans
+
+- 修复翻译设置页（`options.js`）在点击“试译 2 条示例”、测试/保存 Ollama / Gemini / AgentRelay 配置或刷新会话时，因未缓存已授权权限、或在 `await` 异步操作之后调用 `chrome.permissions.request` 以及 `#trial` 权限校验位于 `try/catch` 外部而触发 `Uncaught (in promise) Error: This function must be called during a user gesture` 的问题；已改为初始化同步缓存已授权限、合并前置批量授权并补充五语 `ollamaPermissionDenied` 提示。
+
 # 1.9.7 · XTrans
 
 - 收敛回复上下文提取时的排除范围至输入框包装容器本身（不再排除整个 `<form>` 或 `[data-composer]`），彻底修复信息流弹窗回复无法读取原帖语种的问题。

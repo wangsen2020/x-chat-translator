@@ -575,5 +575,8 @@
   },
   "ollamaOriginError": {
     "message": "Ollama rejected the extension request (403). Set OLLAMA_ORIGINS=\"chrome-extension://*\" and restart Ollama."
+  },
+  "ollamaPermissionDenied": {
+    "message": "Allow access to your local Ollama address (127.0.0.1 or localhost)."
   }
 }

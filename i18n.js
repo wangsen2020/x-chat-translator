@@ -547,6 +547,9 @@
   },
   "articleTranslation": {
     "message": "Article block translation"
+  },
+  "ollamaPermissionDenied": {
+    "message": "Allow access to your local Ollama address (127.0.0.1 or localhost)."
   }
 };
   const cache = new Map();

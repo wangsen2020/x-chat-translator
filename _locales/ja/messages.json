@@ -575,5 +575,8 @@
   },
   "ollamaOriginError": {
     "message": "Ollama が拡張機能のリクエストを拒否しました (403)。環境変数 OLLAMA_ORIGINS=\"chrome-extension://*\" を設定して Ollama を再起動してください。"
+  },
+  "ollamaPermissionDenied": {
+    "message": "ローカルの Ollama アドレス（127.0.0.1 または localhost）へのアクセスを許可してください。"
   }
 }
