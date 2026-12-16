@@ -6,7 +6,7 @@
   const records = new Map();
   const pending = new Set();
   const cache = new Map();
-  const selector = 'article[data-testid="tweet"] [data-testid="tweetText"]';
+  const selector = 'article[data-testid="tweet"] [data-testid="tweetText"], article div[dir="auto"][lang]';
   const articleSelector = '[data-testid="primaryColumn"] [data-testid="twitterArticleReadView"] [data-testid="twitterArticleRichTextView"] [data-block="true"]';
   const articleNodes = new Set();
   let articlePath = '', articlesDirty = true;
@@ -280,7 +280,7 @@
     }
     if (!enabled || inChat()) return;
     document.querySelectorAll(selector).forEach(node=>{
-      if (records.has(node) || node.closest('[contenteditable="true"], [data-testid="twitterArticleRichTextView"]')) return;
+      if (records.has(node) || node.closest('[contenteditable="true"], [data-testid="twitterArticleRichTextView"], a') || node.parentElement?.closest('div[dir="auto"][lang]')) return;
       const box = node.getBoundingClientRect();
       if (!box.width || !box.height || box.bottom < 0 || box.top > innerHeight) return;
       const source = sourceText(node);

@@ -1,3 +1,7 @@
+# 1.8.1 · XTrans
+
+- 适配 X 新版帖子 DOM（`tweetText` testid 移除），恢复帖子翻译
+
 # 1.8.0 · XTrans
 
 - Add an Article translation category: collect only visible text blocks in article details, reuse per-block persistent caches, and keep article/post cache namespaces and engine assignments separate. Existing configurations inherit the post engine.
