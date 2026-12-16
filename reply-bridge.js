@@ -87,7 +87,8 @@
         }
       }
     }
-    if (typeof source !== 'string' || !post || !/^\d+$/.test(post.id_str)) return null;
+    if (typeof source !== 'string' || !post) return null;
+    if (input.tagName !== 'TEXTAREA' && !/^\d+$/.test(post.id_str)) return null;
     const button = XCTDom.findComposerSubmit(input);
     if (!button) return null;
     button.dataset.xctReplyButton = editorId;
@@ -111,7 +112,12 @@
     catch {return false;}
   }
   function targetMatches(vars, operation) {
-    if (operation.kind !== 'quote') return String(vars?.reply?.in_reply_to_tweet_id) === operation.postId;
+    if (operation.kind === 'post') return !vars?.reply?.in_reply_to_tweet_id && !vars?.attachment_url;
+    if (operation.kind !== 'quote') {
+      return operation.postId
+        ? String(vars?.reply?.in_reply_to_tweet_id) === operation.postId
+        : Boolean(vars?.reply?.in_reply_to_tweet_id);
+    }
     if (vars?.reply?.in_reply_to_tweet_id) return false;
     try {
       const url = new URL(vars.attachment_url);
@@ -134,7 +140,7 @@
   function result(operation, status, data) {
     const raw = data?.data?.create_tweet?.tweet_results?.result;
     const tweet = raw?.tweet || raw;
-    if (/^\d+$/.test(tweet?.rest_id || '') && (!tweet.legacy?.in_reply_to_status_id_str ||
+    if (/^\d+$/.test(tweet?.rest_id || '') && (!operation.postId || !tweet.legacy?.in_reply_to_status_id_str ||
         tweet.legacy.in_reply_to_status_id_str === operation.postId)) {
       finish(operation, true, undefined, tweet.rest_id);
     } else if ((status >= 400 && status < 500) || (Array.isArray(data?.errors) && data.errors.length && !raw)) {

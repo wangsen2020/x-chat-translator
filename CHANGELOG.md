@@ -1,3 +1,7 @@
+# 1.9.2 · XTrans
+
+- 修复新版 X 信息流弹窗回复框（`[role="dialog"]` 无 `/status/` 链接）与独立发帖框（`kind: 'post'`）无法挂载译文预览的问题。
+
 # 1.9.1 · XTrans
 
 - 新增共享 DOM 适配层 `dom-adapter.js`（同时注入 `MAIN` 与 `ISOLATED` 世界），集中管理帖子、文章、回复输入框/发送按钮、DM 聊天等选择器。

@@ -192,11 +192,13 @@
   }
 
   function findStatusContext(input) {
-    const article = input?.closest('article');
+    const scope = input?.closest('article') || input?.closest('[role="dialog"]');
+    const form = input?.closest('form');
     let postId = '';
-    if (article) {
-      const links = safeQueryAll(article, 'a[href*="/status/"]');
+    if (scope) {
+      const links = safeQueryAll(scope, 'a[href*="/status/"]');
       for (const link of links) {
+        if (form && form.contains(link)) continue;
         const id = extractStatusIdFromHref(link.getAttribute('href'));
         if (id) {
           postId = id;
@@ -207,14 +209,22 @@
     if (!postId) {
       postId = extractStatusIdFromHref(location.pathname);
     }
-    if (!postId) return null;
 
-    const textNode = article ? findPostTexts(article)[0] : findPostTexts(document)[0];
+    let textNode = null;
+    if (scope) {
+      const candidates = findPostTexts(scope).filter((n) => !(form && form.contains(n)));
+      textNode = candidates[0] || safeQueryAll(scope, 'div[dir="auto"][lang]').find((n) => !(form && form.contains(n))) || null;
+    } else if (postId) {
+      textNode = findPostTexts(document)[0] || null;
+    }
+
     const postText = textNode?.textContent?.trim() || '';
     const language = textNode?.getAttribute?.('lang') || '';
+    const hint = `${input?.getAttribute?.('aria-label') || ''} ${input?.getAttribute?.('placeholder') || ''}`;
+    const isReply = Boolean(postId || postText || /回复|Reply/i.test(hint));
     return {
       postId,
-      kind: 'reply',
+      kind: isReply ? 'reply' : 'post',
       postText,
       language,
     };
