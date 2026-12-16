@@ -72,9 +72,9 @@
     if (!runtimeAvailable()) return Promise.reject(new Error(t('refreshRequired')));
     const request = Promise.resolve()
       .then(async () => {
-        if (activeEngine.kind === 'gemini') {
+        if ((activeEngine.kind === 'gemini' || activeEngine.kind === 'ollama')) {
           const response = await chrome.runtime.sendMessage({
-            type: 'XCT_GEMINI_TRANSLATE',
+            type: activeEngine.kind === 'ollama' ? 'XCT_OLLAMA_TRANSLATE' : 'XCT_GEMINI_TRANSLATE',
             text: source,
             language,
             scene,
@@ -372,8 +372,8 @@
   }
 
   function mount(container, input, root) {
-    const route = document.querySelector('[data-testid="xchatEmbedRoute"]');
-    const primaryColumn = route.closest('[data-testid="primaryColumn"]');
+    const route = XCTDom.query('dmRoute');
+    const primaryColumn = XCTDom.closest(route, 'primaryColumn');
     if (!primaryColumn) return;
     const originalMaxWidth = route.style.maxWidth;
     const originalPrimaryWidth = primaryColumn.style.width;
@@ -544,9 +544,9 @@
   function scan() {
     if (disposed) return;
     if (!runtimeAvailable()) { dispose(); return; }
-    const root = document.querySelector('[data-testid="xchatEmbedRoute"]')?.shadowRoot;
-    const container = root?.querySelector('[data-testid="dm-composer-container"]');
-    const input = root?.querySelector('[data-testid="dm-composer-textarea"]');
+    const root = XCTDom.query('dmRoute')?.shadowRoot;
+    const container = XCTDom.query('dmContainer', root);
+    const input = XCTDom.query('dmInput', root);
     if (mounted && (!root || !container || !input || mounted.container !== container || mounted.input !== input ||
         mounted.conversation !== conversationKey() || !mounted.host.isConnected || !mounted.settingsHost.isConnected)) unmount();
     if (!mounted && container && input) mount(container, input, root);
@@ -565,7 +565,7 @@
   const onDocumentKeyDown = (event) => {
     if (!enabled) return;
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
-    const input = event.composedPath().find((node) => node?.dataset?.testid === 'dm-composer-textarea');
+    const input = event.composedPath().find((node) => XCTDom.matches(node, 'dmInput'));
     if (!input || !input.value.trim()) return;
     if (mounted?.input === input && mounted.conversation === conversationKey()) return;
     stopNative(event);
@@ -573,9 +573,9 @@
   };
   const onDocumentClick = (event) => {
     if (!enabled) return;
-    const button = event.composedPath().find((node) => node?.dataset?.testid === 'dm-composer-send-button');
+    const button = event.composedPath().find((node) => XCTDom.matches(node, 'dmSendButton'));
     if (!button) return;
-    const input = button.getRootNode().querySelector('[data-testid="dm-composer-textarea"]');
+    const input = XCTDom.query('dmInput', button.getRootNode());
     if (!input?.value.trim()) return;
     if (mounted?.input === input && mounted.conversation === conversationKey()) return;
     stopNative(event);

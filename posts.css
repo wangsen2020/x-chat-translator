@@ -1,4 +1,4 @@
-[data-testid="tweetText"][data-xct-original-hidden] { display: none !important; }
+:is([data-testid="tweetText"], article div[dir="auto"][lang])[data-xct-original-hidden] { display: none !important; }
 [data-xct-article-block][data-xct-original-hidden] { display: none !important; }
 
 /* Preserve X's scrollable icon rail and increase the gap only in reply composers. */

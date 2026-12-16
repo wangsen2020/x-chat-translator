@@ -545,5 +545,35 @@
   },
   "articleTranslation": {
     "message": "아티클 블록 번역"
+  },
+  "ollamaHint": {
+    "message": "모든 요청에서 사고를 끄고 로컬 모델로 번역합니다."
+  },
+  "ollamaModel": {
+    "message": "모델 이름"
+  },
+  "ollamaTest": {
+    "message": "Ollama 번역 테스트"
+  },
+  "ollamaConnected": {
+    "message": "Ollama 연결 성공. 사고가 꺼져 있습니다."
+  },
+  "ollamaConfigError": {
+    "message": "로컬 HTTP 주소와 올바른 모델 이름을 입력하세요."
+  },
+  "ollamaOffline": {
+    "message": "Ollama에 연결할 수 없습니다. 서비스를 시작하고 주소를 확인하세요."
+  },
+  "ollamaModelError": {
+    "message": "모델이 없습니다. Ollama에 설치하거나 이름을 확인하세요."
+  },
+  "ollamaFailed": {
+    "message": "번역을 완료하지 못했습니다. 모델을 확인하고 다시 시도하세요."
+  },
+  "ollamaThinkingError": {
+    "message": "모델이 사고 내용을 반환했습니다. 사고를 끌 수 있는 모델을 선택하세요."
+  },
+  "ollamaOriginError": {
+    "message": "Ollama가 확장 프로그램 요청을 거부했습니다(403). OLLAMA_ORIGINS=\"chrome-extension://*\" 환경 변수를 설정한 후 Ollama를 재시작하세요."
   }
 }
