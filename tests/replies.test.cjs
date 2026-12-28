@@ -12,7 +12,7 @@ const output = process.env.XCT_REPLY_OUTPUT;
   try {
     await page.route('https://xct-reply-fixture.test/**', route => route.fulfill({contentType:'text/html',body:`<!doctype html><html><head><style>
       *{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#000;color:#e7e9ea;font:16px/1.5 system-ui}.composer{max-width:600px;margin:40px auto;padding:20px;border:1px solid #333}h1{font-size:20px;margin:0 0 20px}.post{padding-bottom:20px;border-bottom:1px solid #333}.DraftEditor-root{margin-top:20px;min-height:50px}[contenteditable]{min-height:50px;white-space:pre-wrap;outline:none}.actions{display:flex;justify-content:flex-end;padding-top:12px}.actions button{background:#eff3f4;color:#0f1419;border:0;border-radius:20px;padding:8px 20px;font-weight:700}
-      </style></head><body><main class="composer"><h1>Reply</h1><article class="post">Thank you for sharing your experience with this translation tool.</article><div class="DraftEditor-root"><div contenteditable="true" role="textbox" aria-label="Reply text" data-testid="tweetTextarea_0"></div></div><div class="actions"><button data-testid="tweetButtonInline">Reply</button></div></main></body></html>`}));
+      </style></head><body><main class="composer" data-composer><h1>Reply</h1><article class="post">Thank you for sharing your experience with this translation tool.</article><div class="DraftEditor-root"><div contenteditable="true" role="textbox" aria-label="Reply text" data-testid="tweetTextarea_0"></div></div><div class="actions"><button data-testid="tweetButtonInline">Reply</button></div></main></body></html>`}));
     await page.goto('https://xct-reply-fixture.test/');
     await page.clock.install();
     await page.evaluate(() => {
@@ -74,7 +74,7 @@ const output = process.env.XCT_REPLY_OUTPUT;
         window.nativePromise=fetch('/i/api/graphql/fixture/CreateTweet',{method:'POST',body}).catch(error=>{window.nativeError=error.message;});
       };
     });
-    for (const name of ['i18n.js','relay-client.js','reply-bridge.js','replies.js']) await page.addScriptTag({path:path.join(root,name)});
+    for (const name of ['dom-adapter.js','i18n.js','relay-client.js','reply-bridge.js','replies.js']) await page.addScriptTag({path:path.join(root,name)});
     const card = page.locator('.xct-reply-preview');
     const draft = async text => {await page.evaluate(text=>setDraft(text),text);await page.clock.runFor(1000);};
     const ready = async text => {
@@ -142,6 +142,10 @@ const output = process.env.XCT_REPLY_OUTPUT;
     await page.waitForFunction(()=>relayCalls.some(m=>m.type==='XCT_BATCH_START'&&m.language==='ja'));
     await page.clock.runFor(1600);await ready('AI translation');
     assert.equal(await page.evaluate(()=>prefs.replyTargetLanguage),'ja');
+    await card.locator('.target-select').selectOption('vi');await page.clock.runFor(1000);
+    await page.waitForFunction(()=>relayCalls.some(m=>m.type==='XCT_BATCH_START'&&m.language==='vi'));
+    await page.clock.runFor(1600);await ready('AI translation');
+    assert.equal(await page.evaluate(()=>prefs.replyTargetLanguage),'vi');
     const startsBeforeCache=await page.evaluate(()=>relayCalls.filter(m=>m.type==='XCT_BATCH_START').length);
     await page.evaluate(()=>{relayCached=[{id:'reply_0',translation:'Persisted translation'}];setDraft('Already cached in the extension');});
     await page.clock.runFor(1000);await ready('Persisted translation');
@@ -312,6 +316,124 @@ const output = process.env.XCT_REPLY_OUTPUT;
     assert.equal(quote.data.variables.reply,undefined);
     assert.equal(quote.sourceAtWire,'手动发布的引用评论。');
     assert.deepEqual(quote.data.variables.media,{media_entities:[]});
+
+    // Premium vs non-Premium length warning, copy button, fill-into-input button, and compact UI geometry.
+    await page.evaluate(async () => {
+      await setPrefs({replyTargetLanguage:'en', replyInterceptEnabled:true, skipNativeLanguage:false});
+      window.__INITIAL_STATE__ = {
+        session: { user_id: '42' },
+        entities: { users: { entities: { '42': { is_blue_verified: false } } } },
+      };
+    });
+    const longDraft = 'A'.repeat(290);
+    await draft(longDraft);
+    await ready('en: ' + longDraft);
+    assert.equal(await card.locator('.length-warning').isVisible(), true);
+    assert.match(await card.locator('.length-warning').innerText(), /280/);
+    const geom = await card.evaluate(el => {
+      const copy = el.shadowRoot.querySelector('.copy-btn').getBoundingClientRect();
+      const fill = el.shadowRoot.querySelector('.fill-btn').getBoundingClientRect();
+      const sec = el.shadowRoot.querySelector('section').getBoundingClientRect();
+      return {
+        copyW: Math.round(copy.width), copyH: Math.round(copy.height),
+        fillW: Math.round(fill.width), fillH: Math.round(fill.height),
+        gap: Math.round(fill.left - copy.right),
+        overflow: el.shadowRoot.querySelector('section').scrollWidth > Math.ceil(sec.width) + 1,
+      };
+    });
+    assert.deepEqual(geom, {copyW:30, copyH:30, fillW:30, fillH:30, gap:10, overflow:false});
+
+    // Non-Premium warning is non-blocking: sending still succeeds.
+    const warnSendBefore = await count();
+    await key();
+    await page.waitForFunction(n => wire.length === n + 1, warnSendBefore, {timeout:3000});
+    await page.evaluate(() => nativePromise);
+    assert.equal((await page.evaluate(() => wire.at(-1))).data.variables.tweet_text, 'en: ' + longDraft);
+
+    // Premium user sees no length warning even for >280 chars.
+    await page.evaluate(() => {
+      window.__INITIAL_STATE__.entities.users.entities['42'].is_blue_verified = true;
+    });
+    const longDraft2 = 'B'.repeat(290);
+    await draft(longDraft2);
+    await ready('en: ' + longDraft2);
+    assert.equal(await card.locator('.length-warning').isVisible(), false);
+
+    // Copy button copies translation and shows brief feedback.
+    await page.evaluate(() => {
+      window.__copiedText = '';
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async text => { window.__copiedText = text; } },
+      });
+    });
+    await card.locator('.copy-btn').click();
+    await page.waitForFunction(() => window.__copiedText.length > 0);
+    assert.equal(await page.evaluate(() => window.__copiedText), 'en: ' + longDraft2);
+    assert.equal(await card.locator('.copy-btn').getAttribute('aria-label'), 'Copied');
+
+    // Fill button writes translation into contenteditable input and shows feedback.
+    await card.locator('.fill-btn').click();
+    await page.waitForFunction(expected => document.querySelector('[contenteditable]').innerText === expected, 'en: ' + longDraft2);
+    assert.equal(await card.locator('.fill-btn').getAttribute('aria-label'), 'Filled into input');
+
+    // Fill action also works on redesigned <textarea> composer.
+    const textareaResult = await page.evaluate(() => {
+      const form = document.createElement('form');
+      const ta = document.createElement('textarea');
+      ta.setAttribute('aria-multiline', 'true');
+      ta.dataset.xctReplyId = 'ta-fixture-1';
+      form.appendChild(ta);
+      document.body.appendChild(form);
+      let ok = false;
+      const onResp = e => { if (e.detail?.id === 'fill-ta-1') ok = e.detail.ok; };
+      document.addEventListener('xct:reply-response', onResp);
+      document.dispatchEvent(new CustomEvent('xct:reply-request', {detail:{id:'fill-ta-1', action:'fill', editorId:'ta-fixture-1', translation:'Filled textarea'}}));
+      document.removeEventListener('xct:reply-response', onResp);
+      const val = ta.value;
+      form.remove();
+      return {ok, val};
+    });
+    assert.deepEqual(textareaResult, {ok:true, val:'Filled textarea'});
+
+    // NoteTweet mutations (createTweetNoteTweetMutation & CreateNoteTweet) are also intercepted and rewritten.
+    await page.evaluate(() => {
+      composerProps.inReplyToStatusId = postId;
+      composerProps.inReplyToStatus = {id_str:postId, lang:'en', full_text:'A post worth replying to.'};
+      delete composerProps.quotedStatusId; delete composerProps.quotedStatus;
+      window.quoteMode = false;
+      window.responseData = () => ({data:{notetweet_create:{tweet_results:{result:{rest_id:'987654322',legacy:{in_reply_to_status_id_str:postId}}}}}});
+      document.querySelector('[data-testid="tweetButtonInline"]').onclick = () => {
+        nativeCalls++;
+        const body = JSON.stringify({variables:{tweet_text:nativeText,reply:{in_reply_to_tweet_id:postId},media:{media_entities:[]}}});
+        window.nativePromise = fetch('/i/api/graphql/fixture/createTweetNoteTweetMutation', {method:'POST', body}).catch(e => { window.nativeError = e.message; });
+      };
+    });
+    await draft('NoteTweet reply intercept check');
+    await ready('en: NoteTweet reply intercept check');
+    const noteBefore = await count();
+    await key();
+    await page.waitForFunction(n => wire.length === n + 1, noteBefore, {timeout:3000});
+    await page.evaluate(() => nativePromise);
+    assert.equal((await page.evaluate(() => wire.at(-1))).data.variables.tweet_text, 'en: NoteTweet reply intercept check');
+    await page.waitForFunction(() => document.querySelector('.xct-reply-preview')?.shadowRoot.querySelector('.status').textContent === 'Enter sends translation · Shift + Enter adds a line');
+    assert.equal(await card.locator('.status').innerText(), 'Enter sends translation · Shift + Enter adds a line');
+
+    await page.evaluate(() => {
+      document.querySelector('[data-testid="tweetButtonInline"]').onclick = () => {
+        nativeCalls++;
+        const body = JSON.stringify({variables:{tweet_text:nativeText,reply:{in_reply_to_tweet_id:postId},media:{media_entities:[]}}});
+        window.nativePromise = fetch('/i/api/graphql/fixture/CreateNoteTweet', {method:'POST', body}).catch(e => { window.nativeError = e.message; });
+      };
+    });
+    await draft('CreateNoteTweet alias check');
+    await ready('en: CreateNoteTweet alias check');
+    const noteBefore2 = await count();
+    await key();
+    await page.waitForFunction(n => wire.length === n + 1, noteBefore2, {timeout:3000});
+    await page.evaluate(() => nativePromise);
+    assert.equal((await page.evaluate(() => wire.at(-1))).data.variables.tweet_text, 'en: CreateNoteTweet alias check');
+
     console.log('PASS: native-language drafts make zero translation calls; Chinese drafts still translate to foreign targets; quote comment preview, original preservation and native quote payload.');
     await page.evaluate(() => { delete window.chrome.storage; xctReplyTranslations.stop(); });
     assert.equal(await card.count(), 0);
@@ -323,6 +445,8 @@ const output = process.env.XCT_REPLY_OUTPUT;
     await popup.locator('#replies-enabled').waitFor();assert.equal(await popup.locator('#replies-enabled').isChecked(),true);assert.equal(await popup.locator('#reply-language').inputValue(),'auto');
     await popup.locator('#replies-enabled').uncheck();await popup.locator('#reply-language').selectOption('es');
     assert.deepEqual(await popup.evaluate(()=>saved),{replyTranslationEnabled:false,replyTargetLanguage:'es'});
+    await popup.locator('#reply-language').selectOption('vi');
+    assert.equal(await popup.evaluate(()=>saved.replyTargetLanguage),'vi');
     if(output){await popup.setViewportSize({width:320,height:820});await popup.screenshot({path:path.join(output,'popup-en.png')});}
     console.log('PASS: popup default-on, auto language, independent persisted reply controls.');
   } finally {await context.close();await browser.close();}

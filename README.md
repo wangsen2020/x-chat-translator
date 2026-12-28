@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [Español](README.es.md)
 
-**Version:** `1.9.8` · **Chrome Web Store:** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **Website:** [goodexts.com/x-chat-translator](https://goodexts.com/x-chat-translator)
+**Version:** `1.12.0` · **Chrome Web Store:** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **Website:** [goodexts.com/x-chat-translator](https://goodexts.com/x-chat-translator)
 
 A Chrome MV3 extension for **X (Twitter)** that keeps your original text intact while translating **timeline posts**, **reply drafts**, **incoming DMs**, and **outgoing DMs** — with independent engine routing across all five scenes.
 
@@ -27,6 +27,9 @@ Quick toggles and language selectors with `?` hover tooltips in the toolbar popu
 ---
 
 ## Core Features
+
+- **Long posts, paragraph by paragraph**: Preserve inline links and emoji while lazily translating visible paragraphs; switch each paragraph between bilingual and translated views.
+- **Reply preview actions**: Copy or fill the translation into the composer, show a length warning when the account is confirmed non-Premium, and handle long-reply NoteTweet requests.
 
 - **Lazy article blocks**: Article details use the same translation and bounded cache pipeline as posts, under a separate **Article** category. Only visible text blocks are collected; scrolling back or reopening can reuse cached blocks. Posts and articles have independent engine assignments; existing users initially inherit their post engine. Media, feed cards, and editors are excluded.
 

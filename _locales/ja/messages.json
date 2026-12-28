@@ -195,6 +195,9 @@
   "lang_zh_CN": {
     "message": "簡体字中国語"
   },
+  "lang_vi": {
+    "message": "ベトナム語"
+  },
   "optsTitle": {
     "message": "翻訳設定"
   },
@@ -578,5 +581,24 @@
   },
   "ollamaPermissionDenied": {
     "message": "ローカルの Ollama アドレス（127.0.0.1 または localhost）へのアクセスを許可してください。"
+  },
+  "replyCopy": {
+    "message": "訳文をコピー"
+  },
+  "replyCopied": {
+    "message": "コピーしました"
+  },
+  "replyFillInput": {
+    "message": "入力欄に反映"
+  },
+  "replyFilled": {
+    "message": "入力欄に反映しました"
+  },
+  "replyLengthWarning": {
+    "message": "訳文は約 $COUNT$/$LIMIT$ 文字です。非 Premium アカウントの返信文字数制限を超える可能性があります。",
+    "placeholders": {
+      "count": { "content": "$1" },
+      "limit": { "content": "$2" }
+    }
   }
 }

@@ -195,6 +195,9 @@
   "lang_zh_CN": {
     "message": "Chino simplificado"
   },
+  "lang_vi": {
+    "message": "Vietnamita"
+  },
   "optsTitle": {
     "message": "Ajustes de traducción"
   },
@@ -578,5 +581,24 @@
   },
   "ollamaPermissionDenied": {
     "message": "Permite el acceso a la dirección local de Ollama (127.0.0.1 o localhost)."
+  },
+  "replyCopy": {
+    "message": "Copiar traducción"
+  },
+  "replyCopied": {
+    "message": "Copiado"
+  },
+  "replyFillInput": {
+    "message": "Rellenar en el cuadro de texto"
+  },
+  "replyFilled": {
+    "message": "Rellenado"
+  },
+  "replyLengthWarning": {
+    "message": "La traducción tiene ~$COUNT$/$LIMIT$ caracteres y puede superar el límite para cuentas sin Premium.",
+    "placeholders": {
+      "count": { "content": "$1" },
+      "limit": { "content": "$2" }
+    }
   }
 }
