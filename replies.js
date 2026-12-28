@@ -28,9 +28,7 @@
   const displayNames = typeof Intl?.DisplayNames === 'function' ? new Intl.DisplayNames([XCTI18n.language || 'en'], {type:'language'}) : null;
   const languageName = code => languages.find(([id]) => id === code)?.[1] || (code && displayNames?.of(code)) || code;
   function languageCode(raw) {
-    const code = String(raw || '').toLowerCase().split(/[-_]/)[0];
-    if (!/^[a-z]{2}$/.test(code) || code === 'un') return '';
-    return code === 'zh' ? 'zh-CN' : code;
+    return XCTI18n.translationLanguage(raw);
   }
   function language(r) {return target === 'auto' ? r.autoLanguage : target;}
   function signature(r) {return JSON.stringify([r.context.kind, r.context.postId, r.context.source, language(r), engine.kind, engine.revision, skipNativeLanguage]);}
