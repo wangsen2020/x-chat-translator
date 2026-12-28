@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | **日本語** | [Español](README.es.md)
 
-**バージョン:** `1.9.7` · **Chrome ウェブストア:** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **公式サイト:** [goodexts.com/x-chat-translator](https://goodexts.com/x-chat-translator)
+**バージョン:** `1.12.0` · **Chrome ウェブストア:** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **公式サイト:** [goodexts.com/x-chat-translator](https://goodexts.com/x-chat-translator)
 
 **X (Twitter)** 向けの Chrome MV3 翻訳拡張機能です。原文を保持したまま、**タイムライン投稿のバイリンガル翻訳**、**返信下書きの送信前プレビュー**、**X Chat の受信・送信 DM 翻訳**に対応し、5 つのシーンごとに翻訳エンジンを個別に設定できます。
 
@@ -29,8 +29,9 @@
 ## 主な機能
 
 - **5 シーン独立エンジン設定**：投稿・記事・返信・DM 受信・DM 送信ごとに最適な翻訳エンジンを選択可能。返信プレビュー上部から即座にエンジンを切り替えて再翻訳もできます。
-- **3 種類の翻訳エンジン**：
+- **4 種類の翻訳エンジン**：
   - **Google Translate**：設定不要・無料でデフォルト有効。
+  - **Ollama**：別途インストールしたローカルモデルを思考モード無効で利用。
   - **Gemini API (BYOK)**：API キーをブラウザにローカル保存し、接続テスト・モデル選択・IndexedDB 永続キャッシュに対応。
   - **AgentRelay**：Chrome Native Messaging（`com.goodexts.agentrelay`）経由でローカル AI サービスをワンクリック検出し、トークン連携を実行。
 - **高速入力・IME 最適化とオフライン言語判定**：

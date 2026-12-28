@@ -275,7 +275,7 @@ function query(jobId, owner) {
   });
 }
 function checkItems(m) {
-  if (!Array.isArray(m.items) || !m.items.length || !/^[a-z]{2}(-[A-Z]{2})?$/.test(m.language) ||
+  if (!Array.isArray(m.items) || !m.items.length || !/^[a-z]{2,3}(?:-(?:[A-Z][a-z]{3}|[A-Z]{2}))?$/.test(m.language) ||
       m.items.some(s => !/^[a-zA-Z0-9_-]{1,90}$/.test(s?.id) || typeof s.text !== 'string' || !s.text.trim()) ||
       new Set(m.items.map(s=>s.id)).size !== m.items.length || !relay.fits(m.items,m.language)) throw Error('relayInvalid');
 }

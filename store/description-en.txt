@@ -14,4 +14,8 @@ Privacy and limits: text is sent to the selected translation service. Gemini req
 
 Articles translate one visible text block at a time, only in article details. Unseen blocks are not collected in advance. The separate Article category reuses a bounded local cache when you scroll back or reopen an article; matching text, target language and engine settings reuse the result. Article translation can choose its own engine and initially inherits your post engine.
 
+Google Translate offers 249 language options, including Bengali, Hindi, Urdu, Cantonese and Traditional Chinese. Choose from the same complete list for posts, replies and incoming/outgoing DMs.
+
+Read long posts paragraph by paragraph, keeping inline links and emoji. Copy a reply translation or fill it into the editor before sending. You can also use a separately installed local Ollama model.
+
 https://goodexts.com/x-chat-translator

@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [Español](README.es.md)
 
-**Version:** `1.9.7` · **Chrome Web Store:** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **Website:** [goodexts.com/x-chat-translator](https://goodexts.com/x-chat-translator)
+**Version:** `1.12.0` · **Chrome Web Store:** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **Website:** [goodexts.com/x-chat-translator](https://goodexts.com/x-chat-translator)
 
 A Chrome MV3 extension for **X (Twitter)** that keeps your original text intact while translating **timeline posts**, **reply drafts**, **incoming DMs**, and **outgoing DMs** — with independent engine routing across all five scenes.
 
@@ -28,19 +28,25 @@ Quick toggles and language selectors with `?` hover tooltips in the toolbar popu
 
 ## Core Features
 
+- **249 Google Translate language options**: Includes Bengali, Hindi, Urdu, traditional Chinese, Cantonese, and the complete Google Translate web language picker verified on 2026-12-28. One shared, localized list covers the toolbar popup, reading preferences, reply drafts, and both DM directions. [Language coverage and validation](docs/google-translate-languages.md).
+
+- **Long posts, paragraph by paragraph**: Preserve inline links and emoji while lazily translating visible paragraphs; switch each paragraph between bilingual and translated views.
+- **Reply preview actions**: Copy or fill the translation into the composer, show a length warning when the account is confirmed non-Premium, and handle long-reply NoteTweet requests.
+
 - **Lazy article blocks**: Article details use the same translation and bounded cache pipeline as posts, under a separate **Article** category. Only visible text blocks are collected; scrolling back or reopening can reuse cached blocks. Posts and articles have independent engine assignments; existing users initially inherit their post engine. Media, feed cards, and editors are excluded.
 
 - **Skip your language (default on)**: Reading posts and replies already in your reading language makes no translation request. Outgoing reply and quote-post drafts skip translation only when their language matches the selected target. Turn this off in Preferences when needed.
 - **Quote-post comments**: Translation previews and optional send interception also work in the quote-post dialog, keeping your original draft and quote attachment intact.
 
 - **5-Scene Independent Engine Routing**: Choose different engines for **Posts**, **Articles**, **Replies**, **Chat Incoming**, and **Chat Outgoing** (plus a quick engine switcher directly inside the X.com reply preview).
-- **3 Translation Engines**:
+- **4 Translation Engines**:
   - **Google Translate**: Free cloud translation, zero setup, enabled by default.
+  - **Ollama**: Use a separately installed localhost model with thinking disabled.
   - **Gemini API (BYOK)**: Bring your own Google AI Studio key, test connectivity in one click, choose models (default `gemini-flash-lite-latest`), and reuse persistent IndexedDB batch caching.
   - **AgentRelay**: Connect local AI clients (`Codex`, `Antigravity`, `Grok`, etc.) via Chrome Native Messaging (`com.goodexts.agentrelay`) with one-click detection and token exchange.
 - **Smart Reply Translation & Draft Protection**:
   - Keeps your original text in the X.com reply editor and previews the translation below.
-  - **Follow post** mode prioritizes Chrome's built-in offline `LanguageDetector` API (with `chrome.i18n.detectLanguage` fallback) and supports all ISO language codes (e.g. Vietnamese, Thai, Japanese, English).
+  - **Follow post** mode prioritizes Chrome's built-in offline `LanguageDetector` API (with `chrome.i18n.detectLanguage` fallback) and resolves Google Translate language codes, including Vietnamese, Bengali and Cantonese.
   - **900 ms debounce**, single-flight AI serialization (`aiBusy`), latest-draft coalescing, and memory + IndexedDB caching minimize token consumption during fast typing and Chinese/Japanese IME input.
 - **Appearance & Localization**: Light, Dark, and Default themes; 5 UI languages (`en`, `zh_CN`, `es_419`, `ja`, `ko`).
 

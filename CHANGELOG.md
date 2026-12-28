@@ -1,3 +1,16 @@
+# 1.12.0 · XTrans
+
+- 将翻译目标语言扩展为 Google Translate 网页当前完整的 249 个选项，加入孟加拉语、印地语、乌尔都语、繁体中文、粤语等，并同步五语语言名称。
+- 弹窗、阅读设置、回复预览及私信收发共用完整语言列表；支持三位、地区及文字体系语言码，修复后端校验拦截新语言的问题。
+- 浏览器默认语言支持孟加拉语等新增语种，兼容希伯来语、菲律宾语、爪哇语及挪威语的服务代码别名。
+
+- 长帖按可见段落懒翻译，保留链接、emoji 和原文切换。
+- 回复预览支持复制与填入编辑器，对确认的非 Premium 账号显示长度提示，并兼容长回复 NoteTweet 发送。
+
+# 1.9.8 · XTrans
+
+- 修复翻译设置页（`options.js`）在点击“试译 2 条示例”、测试/保存 Ollama / Gemini / AgentRelay 配置或刷新会话时，因未缓存已授权权限、或在 `await` 异步操作之后调用 `chrome.permissions.request` 以及 `#trial` 权限校验位于 `try/catch` 外部而触发 `Uncaught (in promise) Error: This function must be called during a user gesture` 的问题；已改为初始化同步缓存已授权限、合并前置批量授权并补充五语 `ollamaPermissionDenied` 提示。
+
 # 1.9.7 · XTrans
 
 - 收敛回复上下文提取时的排除范围至输入框包装容器本身（不再排除整个 `<form>` 或 `[data-composer]`），彻底修复信息流弹窗回复无法读取原帖语种的问题。

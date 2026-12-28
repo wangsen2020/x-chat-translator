@@ -8,7 +8,44 @@
   let skipNativeLanguage = true;
   let ready = false, stopped = false, scanning, aiBusy = false;
   const requestEvent = 'xct:reply-request', responseEvent = 'xct:reply-response';
+  const NON_PREMIUM_LIMIT = 280;
   const refreshIcon = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 12-1l2 6M4 12l2 6a7 7 0 0 0 12-1"/></svg>';
+  const copyIcon = '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const fillIcon = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/><path d="M5 20h14"/></svg>';
+  const checkIcon = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function weightedLength(text) {
+    let urls = 0;
+    const rest = String(text || '').replace(/https?:\/\/\S+/g, () => { urls++; return ''; });
+    let count = urls * 23;
+    for (const ch of rest) {
+      const cp = ch.codePointAt(0);
+      count += (cp <= 0x10ff || (cp >= 0x2000 && cp <= 0x200d) || (cp >= 0x2010 && cp <= 0x201f) || (cp >= 0x2032 && cp <= 0x2037)) ? 1 : 2;
+    }
+    return count;
+  }
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return true; }
+    } catch {}
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    area.remove();
+    return ok;
+  }
+  function setButtonIcon(button, svgHtml, label) {
+    if (button.dataset.icon !== svgHtml) {
+      button.dataset.icon = svgHtml;
+      button.firstElementChild.outerHTML = svgHtml;
+    }
+    button.setAttribute('aria-label', label);
+    button.querySelector('span').textContent = label;
+  }
   function bridge(detail, callback) {
     const id = crypto.randomUUID();
     callbacks.set(id, callback);
@@ -28,9 +65,7 @@
   const displayNames = typeof Intl?.DisplayNames === 'function' ? new Intl.DisplayNames([XCTI18n.language || 'en'], {type:'language'}) : null;
   const languageName = code => languages.find(([id]) => id === code)?.[1] || (code && displayNames?.of(code)) || code;
   function languageCode(raw) {
-    const code = String(raw || '').toLowerCase().split(/[-_]/)[0];
-    if (!/^[a-z]{2}$/.test(code) || code === 'un') return '';
-    return code === 'zh' ? 'zh-CN' : code;
+    return XCTI18n.translationLanguage(raw);
   }
   function language(r) {return target === 'auto' ? r.autoLanguage : target;}
   function signature(r) {return JSON.stringify([r.context.kind, r.context.postId, r.context.source, language(r), engine.kind, engine.revision, skipNativeLanguage]);}
@@ -50,6 +85,17 @@
     r.engineSelect.disabled = r.state === 'sending';
     r.toggle.disabled = r.state === 'sending';
     r.body.textContent = r.translation || (r.state === 'sending' ? t('sending') : busy ? t(r.slow ? 'replySlow' : 'translating') : '');
+    r.bodyRow.hidden = !r.body.textContent;
+    const hasActions = Boolean(r.translation) && r.state !== 'sending';
+    r.bodyActions.hidden = !hasActions;
+    r.copyBtn.disabled = !hasActions;
+    r.fillBtn.disabled = !hasActions;
+    setButtonIcon(r.copyBtn, r.copied ? checkIcon : copyIcon, t(r.copied ? 'replyCopied' : 'replyCopy'));
+    setButtonIcon(r.fillBtn, r.filled ? checkIcon : fillIcon, t(r.filled ? 'replyFilled' : 'replyFillInput'));
+    const overLimit = Boolean(r.translation) && r.context.isPremium === false ? weightedLength(r.translation) : 0;
+    const showLengthWarning = overLimit > NON_PREMIUM_LIMIT;
+    r.lengthWarning.hidden = !showLengthWarning;
+    r.lengthWarning.textContent = showLengthWarning ? t('replyLengthWarning', [String(overLimit), String(NON_PREMIUM_LIMIT)]) : '';
     r.status.textContent = r.error ? t(r.error) : !language(r) ? t('replyChooseLanguage') :
       r.state === 'sending' ? t('sending') : r.pendingSend ? t('replyWaitingToSend') :
       r.translation && intercept ? t('replyEnterHint') : r.translation ? t('replyPreviewOnly') : '';
@@ -185,8 +231,8 @@
     const next = signature(r);
     if (r.key === next && !force) return;
     if (r.state === 'sending') return;
-    clearTimeout(r.timer); clearTimeout(r.slowTimer);
-    r.key = next; r.pendingSend = false; r.translation = ''; r.error = ''; r.entry = null;
+    clearTimeout(r.timer); clearTimeout(r.slowTimer); clearTimeout(r.copyTimer); clearTimeout(r.fillTimer);
+    r.key = next; r.pendingSend = false; r.translation = ''; r.error = ''; r.entry = null; r.copied = false; r.filled = false;
     r.state = 'idle';
     const selected = language(r), source = r.context.source.trim();
     if (enabled && source && selected) {
@@ -238,10 +284,11 @@
     root.innerHTML = `<style>
       :host{display:block;width:100%;min-width:0;margin:6px 0 10px;flex:0 0 auto;color:inherit;font:13px/1.5 system-ui;white-space:normal;text-align:start}
       :host([hidden]),[hidden],p:empty,.status:empty{display:none!important}
-      section{display:grid;gap:8px;border:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:10px;padding:10px;background:color-mix(in srgb,currentColor 4%,transparent)}
+      section{display:flex;flex-direction:column;border:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:10px;padding:10px;background:color-mix(in srgb,currentColor 4%,transparent)}
+      section > * + *{margin-top:8px}
       header,label,footer{display:flex;align-items:center;font-size:12px}
-      header{flex-wrap:wrap;margin-bottom:-4px}
-      header > *{margin-bottom:4px}
+      header,footer{flex-wrap:wrap;margin-bottom:-4px}
+      header > *,footer > *{margin-bottom:4px}
       header > :not(:last-child),label > :not(:last-child),footer > :not(:last-child){margin-inline-end:10px}
       .language-label{flex:1.4 1 170px;min-width:0}.engine-label{flex:1 1 140px;min-width:0}
       .language-label > .label-text,.engine-label > span{flex:none;white-space:nowrap}
@@ -253,18 +300,23 @@
       select:dir(rtl){background-position:left 10px center}
       @media(forced-colors:active){select{appearance:auto;background-image:none;padding-inline-end:10px}}
       select option{background:Canvas;color:CanvasText}
-      p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow-y:auto;overscroll-behavior:contain}
-      footer{flex-wrap:wrap;row-gap:4px}
+      .body-row{display:flex;align-items:flex-end;min-width:0}
+      p{flex:1 1 auto;min-width:0;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow-y:auto;overscroll-behavior:contain}
+      .body-actions{display:flex;align-items:center;flex:none;margin-inline-start:10px}
+      .body-actions > button:not(:last-child){margin-inline-end:10px}
+      .length-warning{font-size:12px;line-height:1.4;color:#f59e0b}
       .status{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
       .intercept{min-height:24px;white-space:nowrap;cursor:pointer}
       input{accent-color:#1d9bf0;width:16px;height:16px;margin:0}
-      button{position:relative;width:30px;height:30px;flex:none;padding:5px;border:0;border-radius:6px;color:inherit;background:transparent;cursor:pointer}button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}button span{display:none;position:absolute;z-index:4;right:0;bottom:calc(100% + 5px);width:max-content;max-width:220px;padding:4px 8px;border-radius:5px;background:Canvas;color:CanvasText;border:1px solid currentColor}button:is(:hover,:focus-visible) span{display:block}:is(button,select,input):focus-visible{outline:2px solid #1d9bf0;outline-offset:3px}
+      button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;position:relative;width:30px;height:30px;flex:none;padding:5px;border:0;border-radius:6px;color:inherit;background:transparent;cursor:pointer}button:disabled{opacity:.5;cursor:default}button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}button:hover:not(:disabled){background:color-mix(in srgb,currentColor 12%,transparent)}button span{display:none;position:absolute;z-index:4;right:0;bottom:calc(100% + 5px);width:max-content;max-width:220px;padding:4px 8px;border-radius:5px;background:Canvas;color:CanvasText;border:1px solid currentColor}button:is(:hover,:focus-visible) span{display:block}:is(button,select,input):focus-visible{outline:2px solid #1d9bf0;outline-offset:3px}
       [data-busy=true] p::before{content:'';display:inline-block;width:10px;height:10px;margin-inline-end:10px;vertical-align:-2px;border:2px solid color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor;border-radius:50%;animation:xct-reply-spin .8s linear infinite}
       @keyframes xct-reply-spin{to{transform:rotate(1turn)}}
       @media(prefers-reduced-motion:reduce){[data-busy=true] p::before{animation:none}}
-    </style><section><header><label class="language-label"><span class="label-text"></span><span class="info-tip" tabindex="0" role="note">?<span></span></span><select class="target-select"></select></label><label class="engine-label"><span></span><select class="engine-select"></select></label><button type="button" hidden>${refreshIcon}<span></span></button></header><p dir="auto"></p><footer><label class="intercept"><input type="checkbox"><span></span></label><span class="status" role="status" aria-live="polite"></span></footer></section>`;
+    </style><section><header><label class="language-label"><span class="label-text"></span><span class="info-tip" tabindex="0" role="note">?<span></span></span><select class="target-select"></select></label><label class="engine-label"><span></span><select class="engine-select"></select></label><button type="button" class="retry-btn" hidden>${refreshIcon}<span></span></button></header><div class="body-row" hidden><p dir="auto"></p><div class="body-actions" hidden><button type="button" class="copy-btn">${copyIcon}<span></span></button><button type="button" class="fill-btn">${fillIcon}<span></span></button></div></div><div class="length-warning" role="alert" hidden></div><footer><label class="intercept"><input type="checkbox"><span></span></label><span class="status" role="status" aria-live="polite"></span></footer></section>`;
     const r = {input, context:info, host, root, section:root.querySelector('section'), select:root.querySelector('.target-select'),
-      engineSelect:root.querySelector('.engine-select'), toggle:root.querySelector('input'), body:root.querySelector('p'), status:root.querySelector('.status'), retry:root.querySelector('button'), autoLanguage:languageCode(info.language)};
+      engineSelect:root.querySelector('.engine-select'), toggle:root.querySelector('input'), bodyRow:root.querySelector('.body-row'), body:root.querySelector('p'),
+      bodyActions:root.querySelector('.body-actions'), copyBtn:root.querySelector('.copy-btn'), fillBtn:root.querySelector('.fill-btn'),
+      lengthWarning:root.querySelector('.length-warning'), status:root.querySelector('.status'), retry:root.querySelector('.retry-btn'), autoLanguage:languageCode(info.language)};
     r.section.setAttribute('aria-label', t('replyPreview'));
     root.querySelector('.language-label .label-text').textContent = t('replyTarget');
     const tip = root.querySelector('.info-tip');
@@ -293,6 +345,25 @@
     };
     r.toggle.onchange = () => save({replyInterceptEnabled:r.toggle.checked});
     r.retry.onclick = () => {r.queryRequested = true; r.error = ''; translate(r);};
+    r.copyBtn.onclick = async () => {
+      if (!r.translation || r.state === 'sending') return;
+      if (!await copyText(r.translation)) return;
+      clearTimeout(r.copyTimer);
+      r.copied = true; render(r);
+      r.copyTimer = setTimeout(() => { r.copied = false; render(r); }, 1500);
+    };
+    r.fillBtn.onclick = () => {
+      if (!r.translation || r.state === 'sending') return;
+      bridge({action:'fill', editorId:r.input.dataset.xctReplyId, translation:r.translation}, outcome => {
+        if (!outcome?.ok) {
+          r.error = outcome?.errorCode || 'replySenderChanged';
+          render(r); return;
+        }
+        clearTimeout(r.fillTimer);
+        r.filled = true; render(r); schedule();
+        r.fillTimer = setTimeout(() => { r.filled = false; render(r); }, 1500);
+      });
+    };
     // Keep editor focus and reply shortcuts outside the preview's controls.
     for (const type of ['keydown', 'pointerdown', 'mousedown', 'mouseup', 'click', 'focusin', 'focusout']) {
       host.addEventListener(type, event => event.stopPropagation());
@@ -305,7 +376,7 @@
     return r;
   }
   function remove(r) {
-    clearTimeout(r.timer); clearTimeout(r.slowTimer); clearTimeout(r.sendTimer);
+    clearTimeout(r.timer); clearTimeout(r.slowTimer); clearTimeout(r.sendTimer); clearTimeout(r.copyTimer); clearTimeout(r.fillTimer);
     callbacks.delete(r.requestId); r.host.remove(); records.delete(r.input);
     r.toolbar?.removeAttribute('data-xct-reply-toolbar');
     delete r.input.dataset.xctReplyId;

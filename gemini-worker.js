@@ -100,7 +100,7 @@
   async function translateSingle(m) {
     const text = String(m.text || '').trim();
     const language = String(m.language || 'en');
-    if (!text || text.length > 5000 || !/^[a-z]{2}(?:-[A-Z]{2})?$/.test(language)) {
+    if (!text || text.length > 5000 || !/^[a-z]{2,3}(?:-(?:[A-Z][a-z]{3}|[A-Z]{2}))?$/.test(language)) {
       throw Error('invalidTranslation');
     }
     await verifyScene(m.scene || 'chatOutgoing', m.revision);
@@ -125,7 +125,7 @@
   }
 
   async function translateBatch(m, options = false) {
-    if (!Array.isArray(m.items) || !m.items.length || !/^[a-z]{2}(?:-[A-Z]{2})?$/.test(m.language)) {
+    if (!Array.isArray(m.items) || !m.items.length || !/^[a-z]{2,3}(?:-(?:[A-Z][a-z]{3}|[A-Z]{2}))?$/.test(m.language)) {
       throw Error('relayInvalid');
     }
     if (!options) await verifyScene(m.scene || 'post', m.revision);

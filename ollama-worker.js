@@ -40,7 +40,7 @@
     return text;
   }
   function itemsFor(m) {
-    if (!/^[a-z]{2}(?:-[A-Z]{2})?$/.test(m.language)) throw Error('invalidTranslation');
+    if (!/^[a-z]{2,3}(?:-(?:[A-Z][a-z]{3}|[A-Z]{2}))?$/.test(m.language)) throw Error('invalidTranslation');
     const single = m.type === 'XCT_OLLAMA_TRANSLATE';
     const items = single ? [{id:'single',text:m.text}] : m.items;
     if (!Array.isArray(items) || !items.length || items.length > 6 ||

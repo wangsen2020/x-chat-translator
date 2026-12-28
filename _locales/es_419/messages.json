@@ -575,5 +575,748 @@
   },
   "ollamaOriginError": {
     "message": "Ollama rechazó la solicitud de la extensión (403). Configura OLLAMA_ORIGINS=\"chrome-extension://*\" y reinicia Ollama."
+  },
+  "lang_ab": {
+    "message": "Abjasio"
+  },
+  "lang_ace": {
+    "message": "Acehnés"
+  },
+  "lang_ach": {
+    "message": "Acholí"
+  },
+  "lang_aa": {
+    "message": "Afar"
+  },
+  "lang_af": {
+    "message": "Afrikáans"
+  },
+  "lang_ay": {
+    "message": "Aimara"
+  },
+  "lang_sq": {
+    "message": "Albanés"
+  },
+  "lang_alz": {
+    "message": "Alur"
+  },
+  "lang_am": {
+    "message": "Amárico"
+  },
+  "lang_hy": {
+    "message": "Armenio"
+  },
+  "lang_as": {
+    "message": "Asamés"
+  },
+  "lang_av": {
+    "message": "Avar"
+  },
+  "lang_awa": {
+    "message": "Awadi"
+  },
+  "lang_az": {
+    "message": "Azerí"
+  },
+  "lang_ban": {
+    "message": "Balinés"
+  },
+  "lang_bal": {
+    "message": "Baluchi"
+  },
+  "lang_bm": {
+    "message": "Bambara"
+  },
+  "lang_bci": {
+    "message": "Baoulé"
+  },
+  "lang_ba": {
+    "message": "Baskir"
+  },
+  "lang_bts": {
+    "message": "Batak Simalungun"
+  },
+  "lang_bem": {
+    "message": "Bemba"
+  },
+  "lang_bn": {
+    "message": "Bengalí"
+  },
+  "lang_bew": {
+    "message": "Betawi"
+  },
+  "lang_bho": {
+    "message": "Bhojpuri"
+  },
+  "lang_bik": {
+    "message": "Bicolano"
+  },
+  "lang_be": {
+    "message": "Bielorruso"
+  },
+  "lang_bs": {
+    "message": "Bosnio"
+  },
+  "lang_br": {
+    "message": "Bretón"
+  },
+  "lang_bg": {
+    "message": "Búlgaro"
+  },
+  "lang_bua": {
+    "message": "Buriato"
+  },
+  "lang_km": {
+    "message": "Camboyano"
+  },
+  "lang_kn": {
+    "message": "Canarés"
+  },
+  "lang_yue": {
+    "message": "Cantonés"
+  },
+  "lang_ca": {
+    "message": "Catalán"
+  },
+  "lang_ceb": {
+    "message": "Cebuano"
+  },
+  "lang_ch": {
+    "message": "Chamorro"
+  },
+  "lang_ce": {
+    "message": "Checheno"
+  },
+  "lang_cs": {
+    "message": "Checo"
+  },
+  "lang_ny": {
+    "message": "Chichewa"
+  },
+  "lang_zh_TW": {
+    "message": "Chino (tradicional)"
+  },
+  "lang_chk": {
+    "message": "Chuukés"
+  },
+  "lang_cv": {
+    "message": "Chuvasio"
+  },
+  "lang_si": {
+    "message": "Cingalés"
+  },
+  "lang_co": {
+    "message": "Corso"
+  },
+  "lang_ht": {
+    "message": "Criollo haitiano"
+  },
+  "lang_mfe": {
+    "message": "Criollo mauriciano"
+  },
+  "lang_crs": {
+    "message": "Criollo Seychelense"
+  },
+  "lang_hr": {
+    "message": "Croata"
+  },
+  "lang_da": {
+    "message": "Danés"
+  },
+  "lang_fa_AF": {
+    "message": "Dari"
+  },
+  "lang_jam": {
+    "message": "Dialecto jamaiquino"
+  },
+  "lang_din": {
+    "message": "Dinka"
+  },
+  "lang_dyu": {
+    "message": "Diula"
+  },
+  "lang_doi": {
+    "message": "Dogri"
+  },
+  "lang_dz": {
+    "message": "Dzongkha"
+  },
+  "lang_sk": {
+    "message": "Eslovaco"
+  },
+  "lang_sl": {
+    "message": "Esloveno"
+  },
+  "lang_eo": {
+    "message": "Esperanto"
+  },
+  "lang_et": {
+    "message": "Estonio"
+  },
+  "lang_ee": {
+    "message": "Ewe"
+  },
+  "lang_fo": {
+    "message": "Feroés"
+  },
+  "lang_fi": {
+    "message": "Finlandés"
+  },
+  "lang_fj": {
+    "message": "Fiyiano"
+  },
+  "lang_fon": {
+    "message": "Fon"
+  },
+  "lang_fr_CA": {
+    "message": "Francés (Canadá)"
+  },
+  "lang_fy": {
+    "message": "Frisón"
+  },
+  "lang_fur": {
+    "message": "Friulano"
+  },
+  "lang_ff": {
+    "message": "Fula"
+  },
+  "lang_gaa": {
+    "message": "Gaa"
+  },
+  "lang_gd": {
+    "message": "Gaélico escocés"
+  },
+  "lang_cy": {
+    "message": "Galés"
+  },
+  "lang_gl": {
+    "message": "Gallego"
+  },
+  "lang_ka": {
+    "message": "Georgiano"
+  },
+  "lang_el": {
+    "message": "Griego"
+  },
+  "lang_gn": {
+    "message": "Guaraní"
+  },
+  "lang_gu": {
+    "message": "Gujarati"
+  },
+  "lang_cnh": {
+    "message": "Hacka chin"
+  },
+  "lang_ha": {
+    "message": "Hausa"
+  },
+  "lang_haw": {
+    "message": "Hawaiano"
+  },
+  "lang_iw": {
+    "message": "Hebreo"
+  },
+  "lang_hil": {
+    "message": "Hiligainón"
+  },
+  "lang_hi": {
+    "message": "Hindi"
+  },
+  "lang_hmn": {
+    "message": "Hmong"
+  },
+  "lang_nl": {
+    "message": "Holandés"
+  },
+  "lang_hu": {
+    "message": "Húngaro"
+  },
+  "lang_hrx": {
+    "message": "Hunsrik"
+  },
+  "lang_iba": {
+    "message": "Iban"
+  },
+  "lang_ig": {
+    "message": "Igbo"
+  },
+  "lang_ilo": {
+    "message": "Ilocano"
+  },
+  "lang_id": {
+    "message": "Indonesio"
+  },
+  "lang_iu_Latn": {
+    "message": "Inuktut (latino)"
+  },
+  "lang_iu": {
+    "message": "Inuktut (silábico)"
+  },
+  "lang_ga": {
+    "message": "Irlandés"
+  },
+  "lang_is": {
+    "message": "Islandés"
+  },
+  "lang_it": {
+    "message": "Italiano"
+  },
+  "lang_jw": {
+    "message": "Javanés"
+  },
+  "lang_kac": {
+    "message": "Jingpo"
+  },
+  "lang_kl": {
+    "message": "Kalaallisut"
+  },
+  "lang_kr": {
+    "message": "Kanuri"
+  },
+  "lang_btx": {
+    "message": "Karo"
+  },
+  "lang_kk": {
+    "message": "Kazajo"
+  },
+  "lang_kha": {
+    "message": "Khasi"
+  },
+  "lang_cgg": {
+    "message": "Kiga"
+  },
+  "lang_kg": {
+    "message": "Kikongo"
+  },
+  "lang_rw": {
+    "message": "Kiñaruanda"
+  },
+  "lang_ky": {
+    "message": "Kirguís"
+  },
+  "lang_rn": {
+    "message": "Kirundi"
+  },
+  "lang_ktu": {
+    "message": "Kituba"
+  },
+  "lang_trp": {
+    "message": "Kokborok"
+  },
+  "lang_kv": {
+    "message": "Komi"
+  },
+  "lang_gom": {
+    "message": "Konkani"
+  },
+  "lang_kri": {
+    "message": "Krio"
+  },
+  "lang_ku": {
+    "message": "Kurdo (kurmanyi)"
+  },
+  "lang_ckb": {
+    "message": "Kurdo (sorani)"
+  },
+  "lang_lo": {
+    "message": "Lao"
+  },
+  "lang_ltg": {
+    "message": "Latgaliano"
+  },
+  "lang_la": {
+    "message": "Latín"
+  },
+  "lang_ber_Latn": {
+    "message": "Lenguas bereberes"
+  },
+  "lang_ber": {
+    "message": "Lenguas bereberes (tifinagh)"
+  },
+  "lang_lv": {
+    "message": "Letón"
+  },
+  "lang_lij": {
+    "message": "Ligur"
+  },
+  "lang_li": {
+    "message": "Limburgués"
+  },
+  "lang_ln": {
+    "message": "Lingala"
+  },
+  "lang_lt": {
+    "message": "Lituano"
+  },
+  "lang_lmo": {
+    "message": "Lombardo"
+  },
+  "lang_lg": {
+    "message": "Luganda"
+  },
+  "lang_luo": {
+    "message": "Luo"
+  },
+  "lang_lb": {
+    "message": "Luxemburgués"
+  },
+  "lang_mk": {
+    "message": "Macedonio"
+  },
+  "lang_mad": {
+    "message": "Madurés"
+  },
+  "lang_mai": {
+    "message": "Maithili"
+  },
+  "lang_mak": {
+    "message": "Makassar"
+  },
+  "lang_ml": {
+    "message": "Malayalam"
+  },
+  "lang_ms": {
+    "message": "Malayo"
+  },
+  "lang_ms_Arab": {
+    "message": "Malayo (jawi)"
+  },
+  "lang_dv": {
+    "message": "Maldivo"
+  },
+  "lang_mg": {
+    "message": "Malgache"
+  },
+  "lang_mt": {
+    "message": "Maltés"
+  },
+  "lang_mam": {
+    "message": "Mam"
+  },
+  "lang_gv": {
+    "message": "Manés"
+  },
+  "lang_mi": {
+    "message": "Maorí"
+  },
+  "lang_mr": {
+    "message": "Maratí"
+  },
+  "lang_chm": {
+    "message": "Mari de las praderas"
+  },
+  "lang_mh": {
+    "message": "Marshalés"
+  },
+  "lang_mwr": {
+    "message": "Marwari"
+  },
+  "lang_yua": {
+    "message": "Maya yucateco"
+  },
+  "lang_mni_Mtei": {
+    "message": "Meiteilon (manipuri)"
+  },
+  "lang_min": {
+    "message": "Minangkabau"
+  },
+  "lang_lus": {
+    "message": "Mizo"
+  },
+  "lang_mn": {
+    "message": "Mongol"
+  },
+  "lang_my": {
+    "message": "Myanmar (birmano)"
+  },
+  "lang_bm_Nkoo": {
+    "message": "N'Ko"
+  },
+  "lang_nhe": {
+    "message": "Náhuatl (Huasteca oriental)"
+  },
+  "lang_ndc_ZW": {
+    "message": "Ndau"
+  },
+  "lang_nr": {
+    "message": "Ndebele del sur"
+  },
+  "lang_dov": {
+    "message": "Ndombe"
+  },
+  "lang_new": {
+    "message": "Nepalbhasa (newarí)"
+  },
+  "lang_ne": {
+    "message": "Nepalí"
+  },
+  "lang_no": {
+    "message": "Noruego"
+  },
+  "lang_nus": {
+    "message": "Nuer"
+  },
+  "lang_oc": {
+    "message": "Occitano"
+  },
+  "lang_or": {
+    "message": "Odia (oriya)"
+  },
+  "lang_om": {
+    "message": "Oromo"
+  },
+  "lang_os": {
+    "message": "Osetio"
+  },
+  "lang_pam": {
+    "message": "Pampango"
+  },
+  "lang_pag": {
+    "message": "Pangasinán"
+  },
+  "lang_pa": {
+    "message": "Panyabí (gurmukhi)"
+  },
+  "lang_pa_Arab": {
+    "message": "Panyabí (shahmukhi)"
+  },
+  "lang_pap": {
+    "message": "Papiamento"
+  },
+  "lang_ps": {
+    "message": "Pastún"
+  },
+  "lang_fa": {
+    "message": "Persa"
+  },
+  "lang_pl": {
+    "message": "Polaco"
+  },
+  "lang_pt_PT": {
+    "message": "Portugués (Portugal)"
+  },
+  "lang_kek": {
+    "message": "Q'eqchi'"
+  },
+  "lang_qu": {
+    "message": "Quechua"
+  },
+  "lang_rom": {
+    "message": "Romaní"
+  },
+  "lang_ro": {
+    "message": "Rumano"
+  },
+  "lang_se": {
+    "message": "Sami del norte"
+  },
+  "lang_sm": {
+    "message": "Samoano"
+  },
+  "lang_sg": {
+    "message": "Sango"
+  },
+  "lang_sa": {
+    "message": "Sánscrito"
+  },
+  "lang_sat_Latn": {
+    "message": "Santali (latino)"
+  },
+  "lang_sat": {
+    "message": "Santali (Ol Chiki)"
+  },
+  "lang_nso": {
+    "message": "Sepedi"
+  },
+  "lang_sr": {
+    "message": "Serbio"
+  },
+  "lang_st": {
+    "message": "Sesotho"
+  },
+  "lang_tn": {
+    "message": "Setsuana"
+  },
+  "lang_shn": {
+    "message": "Shan"
+  },
+  "lang_sn": {
+    "message": "Shona"
+  },
+  "lang_scn": {
+    "message": "Siciliano"
+  },
+  "lang_szl": {
+    "message": "Silesio"
+  },
+  "lang_sd": {
+    "message": "Sindhi"
+  },
+  "lang_so": {
+    "message": "Somalí"
+  },
+  "lang_sw": {
+    "message": "Suajili"
+  },
+  "lang_ss": {
+    "message": "Suazi"
+  },
+  "lang_sv": {
+    "message": "Sueco"
+  },
+  "lang_su": {
+    "message": "Sundanés"
+  },
+  "lang_sus": {
+    "message": "Susu"
+  },
+  "lang_tl": {
+    "message": "Tagalo"
+  },
+  "lang_ty": {
+    "message": "Tahitiano"
+  },
+  "lang_th": {
+    "message": "Tailandés"
+  },
+  "lang_ta": {
+    "message": "Tamil"
+  },
+  "lang_tt": {
+    "message": "Tártaro"
+  },
+  "lang_crh": {
+    "message": "Tártaro de Crimea (cirílico)"
+  },
+  "lang_crh_Latn": {
+    "message": "Tártaro de Crimea (latino)"
+  },
+  "lang_tg": {
+    "message": "Tayiko"
+  },
+  "lang_te": {
+    "message": "Telugu"
+  },
+  "lang_tet": {
+    "message": "Tetun"
+  },
+  "lang_bo": {
+    "message": "Tibetano"
+  },
+  "lang_ti": {
+    "message": "Tigriña"
+  },
+  "lang_tiv": {
+    "message": "Tiv"
+  },
+  "lang_bbc": {
+    "message": "Toba batak"
+  },
+  "lang_tpi": {
+    "message": "Tok pisin"
+  },
+  "lang_to": {
+    "message": "Tongano"
+  },
+  "lang_lua": {
+    "message": "Tshiluba"
+  },
+  "lang_ts": {
+    "message": "Tsonga"
+  },
+  "lang_tcy": {
+    "message": "Tulu"
+  },
+  "lang_tum": {
+    "message": "Tumbuka"
+  },
+  "lang_tr": {
+    "message": "Turco"
+  },
+  "lang_tk": {
+    "message": "Turcomano"
+  },
+  "lang_tyv": {
+    "message": "Tuvano"
+  },
+  "lang_ak": {
+    "message": "Twi"
+  },
+  "lang_uk": {
+    "message": "Ucraniano"
+  },
+  "lang_udm": {
+    "message": "Udmurt"
+  },
+  "lang_ug": {
+    "message": "Uigur"
+  },
+  "lang_ur": {
+    "message": "Urdu"
+  },
+  "lang_uz": {
+    "message": "Uzbeco"
+  },
+  "lang_eu": {
+    "message": "Vasco"
+  },
+  "lang_ve": {
+    "message": "Venda"
+  },
+  "lang_vec": {
+    "message": "Veneciano"
+  },
+  "lang_vi": {
+    "message": "Vietnamita"
+  },
+  "lang_war": {
+    "message": "Waray"
+  },
+  "lang_wo": {
+    "message": "Wólof"
+  },
+  "lang_xh": {
+    "message": "Xhosa"
+  },
+  "lang_sah": {
+    "message": "Yakuto"
+  },
+  "lang_yi": {
+    "message": "Yidis"
+  },
+  "lang_yo": {
+    "message": "Yoruba"
+  },
+  "lang_zap": {
+    "message": "Zapoteco"
+  },
+  "lang_zu": {
+    "message": "Zulú"
+  },
+  "ollamaPermissionDenied": {
+    "message": "Permite el acceso a la dirección local de Ollama (127.0.0.1 o localhost)."
+  },
+  "replyCopy": {
+    "message": "Copiar traducción"
+  },
+  "replyCopied": {
+    "message": "Copiado"
+  },
+  "replyFillInput": {
+    "message": "Rellenar en el cuadro de texto"
+  },
+  "replyFilled": {
+    "message": "Rellenado"
+  },
+  "replyLengthWarning": {
+    "message": "La traducción tiene ~$COUNT$/$LIMIT$ caracteres y puede superar el límite para cuentas sin Premium.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
   }
 }
