@@ -22,6 +22,8 @@ for (const locale of locales) {
  }}}};
  vm.runInNewContext(fs.readFileSync(path.join(root,'i18n.js'),'utf8'),context);
  assert.equal(context.XCTI18n.t('settings'),catalog.settings.message);
+ assert.equal(context.XCTI18n.uiLanguage,catalog.uiLocale.message);
+ assert.equal(context.XCTI18n.uiDirection,'ltr');
  assert.equal(context.XCTI18n.readingLanguage,{en:'en',zh_CN:'zh-CN',es_419:'es',ja:'ja',ko:'ko'}[locale]);
  assert.ok(context.XCTI18n.languages.some(([code, label]) => code === 'vi' && label === catalog.lang_vi.message));
  assert.ok(context.XCTI18n.t('serviceError','429').includes('429'));

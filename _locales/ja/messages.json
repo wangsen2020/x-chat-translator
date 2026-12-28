@@ -160,10 +160,10 @@
     "message": "X Chat を開く"
   },
   "sidebarHint": {
-    "message": "チャットの設定は X Chat の右側に表示されます。"
+    "message": "チャットの設定は X Chat の会話の横に表示されます。"
   },
   "privacyHint": {
-    "message": "テキストは各場面で選択したGoogle翻訳、Gemini API、AgentRelay経由のAIに送信されます。スキップした母語のテキストは翻訳サービスに送信されません。"
+    "message": "テキストは選択した Google 翻訳、Gemini API、ローカルの Ollama、または AgentRelay 経由の AI に送信されます。スキップした母語のテキストは翻訳に送信されません。"
   },
   "lang_en": {
     "message": "英語"
@@ -1318,5 +1318,8 @@
         "content": "$2"
       }
     }
+  },
+  "uiLocale": {
+    "message": "ja"
   }
 }

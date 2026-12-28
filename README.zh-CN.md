@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文** | [日本語](README.ja.md) | [Español](README.es.md)
 
-**当前版本：** `1.12.0` · **Chrome 应用商店：** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **官网：** [goodexts.com/zh/x-chat-translator](https://goodexts.com/zh/x-chat-translator)
+**当前版本：** `1.12.1` · **Chrome 应用商店：** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **官网：** [goodexts.com/zh/x-chat-translator](https://goodexts.com/zh/x-chat-translator)
 
 专为 **X (Twitter)** 打造的 Chrome MV3 翻译插件：保留原文不变，支持**帖子双语翻译**、**评论发送前实时预览**、**X Chat 收到私信即译**与**发送前译文预览**，并支持五个场景独立拆分配置翻译引擎。
 
@@ -36,6 +36,7 @@
 
 ## 核心特性
 
+- **249 个 Google Translate 语言选项**：包含孟加拉语，所有语言选择器优先显示语言自称，例如「বাংলা · 孟加拉语」；缺少可靠自称时使用英文名。界面提供英、简中、拉美西语、日、韩五语，其他浏览器语言回退英文；翻译目标不受界面语言限制。
 - **五场景引擎拆分**：帖子、文章、评论、私信收到、私信发送均可独立指定翻译引擎；评论浮窗头部还支持**快速切换引擎并立即重译**。
 - **四大翻译引擎**：
   - **Google Translate**：免费云端直连，免配置默认启用。
