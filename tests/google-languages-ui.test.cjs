@@ -9,9 +9,15 @@ const output = process.env.XCT_LANGUAGE_OUTPUT || path.join(os.tmpdir(), 'xtrans
 fs.mkdirSync(output, {recursive:true});
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const codes = JSON.parse(read('tests/fixtures/google-translate-languages.json')).languages.map(([code]) => code).sort();
+const autonyms = JSON.parse(read('tests/fixtures/language-autonyms.json')).names;
 const evidence = [];
 async function catalog(select, auto = false) {
   assert.deepEqual((await select.locator('option').evaluateAll(nodes => nodes.map(n => n.value))).filter(code => !auto || code !== 'auto').sort(), codes);
+  const options = await select.locator('option').evaluateAll(nodes => nodes.map(n => ({code:n.value,label:n.textContent})));
+  for (const {code,label} of options) {
+    if (auto && code === 'auto') continue;
+    assert.ok(label.startsWith(autonyms[code]), `${code} must be recognizable in its own language or English`);
+  }
 }
 async function fits(page) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'horizontal overflow');
@@ -54,7 +60,15 @@ async function fits(page) {
       // Chromium reports es-MX for the es-419 application locale on Windows.
       assert.equal(uiLanguage.toLowerCase(), locale === 'es-419' ? 'es-mx' : locale.toLowerCase());
       const localeKey = {'zh-CN':'zh_CN','es-419':'es_419'}[locale] || locale;
-      assert.equal(await reading.locator('option[value="bn"]').textContent(), JSON.parse(read(`_locales/${localeKey}/messages.json`)).lang_bn.message);
+      assert.equal(await reading.locator('option[value="bn"]').textContent(), 'বাংলা · ' + JSON.parse(read(`_locales/${localeKey}/messages.json`)).lang_bn.message);
+      await reading.selectOption('en');
+      await reading.focus();
+      const nativeKey = await context.newCDPSession(page);
+      await nativeKey.send('Input.dispatchKeyEvent', {type:'keyDown', key:'ব', text:'ব', unmodifiedText:'ব'});
+      await nativeKey.send('Input.dispatchKeyEvent', {type:'keyUp', key:'ব'});
+      await nativeKey.detach();
+      assert.equal(await reading.inputValue(), 'bn', 'Bengali users can type the native name');
+      await reading.press('Tab');
       if (locale === 'zh-CN') {
         const response = await page.evaluate(() => chrome.runtime.sendMessage({type:'XCT_TRANSLATE',text:'Hello, thank you for your help.',language:'bn'}));
         assert.equal(response.ok, true, JSON.stringify(response));

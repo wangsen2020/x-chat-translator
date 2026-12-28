@@ -160,10 +160,10 @@
     "message": "X Chat 열기"
   },
   "sidebarHint": {
-    "message": "채팅 설정은 X Chat 오른쪽에 표시됩니다."
+    "message": "채팅 설정은 X Chat 대화 옆에 표시됩니다."
   },
   "privacyHint": {
-    "message": "텍스트는 각 상황에 선택한 Google 번역, Gemini API 또는 AgentRelay의 AI로 전송됩니다. 건너뛴 모국어 텍스트는 번역 요청을 보내지 않습니다."
+    "message": "텍스트는 선택한 Google 번역, Gemini API, 로컬 Ollama 또는 AgentRelay의 AI로 전송됩니다. 건너뛴 모국어 텍스트는 번역 요청에 포함되지 않습니다."
   },
   "lang_en": {
     "message": "영어"
@@ -1318,5 +1318,8 @@
         "content": "$2"
       }
     }
+  },
+  "uiLocale": {
+    "message": "ko"
   }
 }

@@ -1,5 +1,5 @@
 (() => {
-  const { t, languages: LANGUAGES, readingLanguage } = globalThis.XCTI18n;
+  const { t, languages: LANGUAGES, languageOptions: LANGUAGE_OPTIONS, readingLanguage } = globalThis.XCTI18n;
   const requestEvent = 'xct:send-request';
   const responseEvent = 'xct:send-response';
   let mounted = null;
@@ -126,6 +126,7 @@
       status === 'error' ? statusText :
       '';
     ui.querySelector('.xct-preview').textContent = message;
+    ui.querySelector('.xct-preview').lang = enabled && status === 'ready' ? XCTI18n.languageTag(selectedLanguage) : XCTI18n.uiLanguage;
     ui.querySelector('.xct-state').textContent = status === 'ready' ? t('enterToSend') :
       status === 'error' ? t('sendPaused') :
       '';
@@ -158,19 +159,41 @@
     }
     if (host.dataset.xctTheme !== theme) host.dataset.xctTheme = theme;
     if (settingsHost.dataset.xctTheme !== theme) settingsHost.dataset.xctTheme = theme;
-    if (settingsOpen) {
+    const rtl = getComputedStyle(route).direction === 'rtl';
+    const arrow = settingsHost.shadowRoot.querySelector('.xct-collapse-arrow');
+    const arrowText = rtl ? '›' : '‹';
+    if (arrow.textContent !== arrowText) arrow.textContent = arrowText;
+    // Measure against the unmodified column. Reusing its already-adjusted
+    // width makes repeated collapsed-layout scans grow the page indefinitely.
+    if (settingsOpen || mounted.layoutWidth !== window.innerWidth || mounted.layoutRtl !== rtl) {
       primaryColumn.style.width = mounted.originalPrimaryWidth;
-      route.style.maxWidth = `calc(100vw - ${route.getBoundingClientRect().left + 300}px)`;
-      mounted.dockRight = Math.min(window.innerWidth, route.getBoundingClientRect().right + 300);
+      route.style.maxWidth = mounted.originalMaxWidth;
+      const box = route.getBoundingClientRect(), column = primaryColumn.getBoundingClientRect();
+      mounted.columnInset = Math.max(0, rtl ? box.left - column.left : column.right - box.right);
+      mounted.columnWidth = column.width;
+      mounted.layoutWidth = window.innerWidth;
+      mounted.layoutRtl = rtl;
+    }
+    if (settingsOpen) {
+      const box = route.getBoundingClientRect();
+      const inset = rtl ? window.innerWidth - box.right : box.left;
+      route.style.maxWidth = `calc(100vw - ${inset + 300}px)`;
+      if (rtl) mounted.dockLeft = Math.max(0, route.getBoundingClientRect().left - 300);
+      else mounted.dockRight = Math.min(window.innerWidth, route.getBoundingClientRect().right + 300);
     } else {
       route.style.maxWidth = mounted.originalMaxWidth;
-      const routeLeft = route.getBoundingClientRect().left;
-      const dockRight = Math.min(window.innerWidth, mounted.dockRight || route.getBoundingClientRect().right + 300);
-      const stripLeft = Math.max(routeLeft, dockRight - 36);
-      const columnInset = primaryColumn.getBoundingClientRect().right - route.getBoundingClientRect().right;
-      primaryColumn.style.width = `${stripLeft - primaryColumn.getBoundingClientRect().left + columnInset}px`;
+      const box = route.getBoundingClientRect(), column = primaryColumn.getBoundingClientRect();
+      if (rtl) {
+        const dockLeft = Math.max(0, mounted.dockLeft ?? box.left - 300);
+        const stripRight = Math.min(box.right, dockLeft + 36);
+        primaryColumn.style.width = `${Math.min(mounted.columnWidth, column.right - stripRight + mounted.columnInset)}px`;
+      } else {
+        const dockRight = Math.min(window.innerWidth, mounted.dockRight || box.right + 300);
+        const stripLeft = Math.max(box.left, dockRight - 36);
+        primaryColumn.style.width = `${Math.min(mounted.columnWidth, stripLeft - column.left + mounted.columnInset)}px`;
+      }
     }
-    settingsHost.style.left = `${route.getBoundingClientRect().right}px`;
+    settingsHost.style.left = `${rtl ? route.getBoundingClientRect().left - (settingsOpen ? 300 : 36) : route.getBoundingClientRect().right}px`;
     settingsHost.style.top = '0';
     settingsHost.style.width = settingsOpen ? '300px' : '36px';
     settingsHost.style.height = '100vh';
@@ -294,6 +317,8 @@
       existing?.remove();
       const note = document.createElement('div');
       note.className = 'xct-incoming-note';
+      note.lang = XCTI18n.uiLanguage;
+      note.dir = 'auto';
       note.dataset.key = key;
       note.textContent = t('translating');
       bubble.appendChild(note);
@@ -301,6 +326,7 @@
       incomingTranslation(source, incomingLanguage).then((translated) => {
         if (version !== incomingSequence || !note.isConnected || note.dataset.key !== key) return;
         note.textContent = translated;
+        note.lang = XCTI18n.languageTag(incomingLanguage);
         note.dataset.ready = 'true';
         sourceNode.toggleAttribute('hidden', !showOriginal);
       }).catch(() => {
@@ -378,6 +404,7 @@
     const originalMaxWidth = route.style.maxWidth;
     const originalPrimaryWidth = primaryColumn.style.width;
     const host = document.createElement('div');
+    host.lang = XCTI18n.uiLanguage;
     host.dataset.xctHost = '';
     host.style.cssText = 'position:absolute;bottom:calc(100% - 12px);right:0;z-index:100;width:100%;pointer-events:none;';
     container.appendChild(host);
@@ -403,6 +430,7 @@
         </div>
       </div>`;
     const settingsHost = document.createElement('div');
+    settingsHost.lang = XCTI18n.uiLanguage;
     settingsHost.dataset.xctSettingsHost = '';
     settingsHost.style.cssText = 'position:fixed;z-index:0;pointer-events:none;display:none;';
     primaryColumn.appendChild(settingsHost);
@@ -421,7 +449,7 @@
         :host([data-open="false"]) .xct-head{justify-content:center}
         :host([data-open="false"]) .xct-title{display:none}
         .xct-collapse{position:relative;display:flex;align-items:center;justify-content:center;min-width:30px;min-height:34px;font-size:25px;line-height:1}
-        .xct-collapse:hover::after,.xct-collapse:focus-visible::after{content:attr(data-tip);position:fixed;right:4px;top:44px;max-width:280px;padding:6px 9px;border:1px solid var(--xct-control-border);border-radius:6px;background:var(--xct-bg);color:var(--xct-text);font:12px/1.5 system-ui;z-index:1}
+        .xct-collapse:hover::after,.xct-collapse:focus-visible::after{content:attr(data-tip);position:fixed;inset-inline-end:4px;top:44px;max-width:280px;padding:6px 9px;border:1px solid var(--xct-control-border);border-radius:6px;background:var(--xct-bg);color:var(--xct-text);font:12px/1.5 system-ui;z-index:1}
         .xct-translate-icon{display:none;position:relative;width:24px;height:24px;font-size:15px;font-weight:700;line-height:1}
         .xct-translate-icon span:first-child{position:absolute;left:0;top:0;color:var(--xct-text)}
         .xct-translate-icon span:last-child{position:absolute;right:0;bottom:0;color:var(--xct-accent);background:var(--xct-icon-bg);border-radius:3px;padding:1px;font-size:13px}
@@ -443,13 +471,13 @@
         <div class="xct-settings-body">
           <div class="xct-section"><strong>${t('outgoing')}</strong>
             <label for="xct-target">${t('translateTo')}</label>
-            <select id="xct-target" class="xct-target">${LANGUAGES.map(([code, label]) => `<option value="${escapeHtml(code)}">${escapeHtml(label)}</option>`).join('')}</select>
+            <select id="xct-target" class="xct-target">${LANGUAGE_OPTIONS.map(([code, label]) => `<option value="${escapeHtml(code)}">${escapeHtml(label)}</option>`).join('')}</select>
             <p>${t('previewHint')}</p>
             <div class="xct-row"><span>${t('sendTranslation')}</span><button class="xct-toggle">${t('on')}</button></div>
           </div>
           <div class="xct-section"><strong>${t('incoming')}</strong>
             <label for="xct-incoming-target">${t('myLanguage')}</label>
-            <select id="xct-incoming-target" class="xct-incoming-target">${LANGUAGES.map(([code, label]) => `<option value="${escapeHtml(code)}">${escapeHtml(label)}</option>`).join('')}</select>
+            <select id="xct-incoming-target" class="xct-incoming-target">${LANGUAGE_OPTIONS.map(([code, label]) => `<option value="${escapeHtml(code)}">${escapeHtml(label)}</option>`).join('')}</select>
             <div class="xct-row"><span>${t('autoTranslate')}</span><button class="xct-incoming-toggle">${t('on')}</button></div>
             <div class="xct-row"><span>${t('showOriginal')}</span><button class="xct-original-toggle">${t('show')}</button></div>
           </div>
@@ -509,9 +537,8 @@
       if (!input.value.trim()) return;
       const button = event.target.closest?.('button');
       if (!button || !container.contains(button)) return;
-      const label = button.getAttribute('aria-label') || '';
-      const testId = button.getAttribute('data-testid') || '';
-      if (!/send|发送/i.test(`${label} ${testId}`)) return;
+      const formSubmit = button.type === 'submit' && button.form && button.form === input.form;
+      if (!XCTDom.matches(button, 'dmSendButton') && !formSubmit) return;
       stopNative(event);
       sendTranslation();
     };

@@ -1,6 +1,6 @@
 (() => {
   globalThis.xctReplyTranslations?.stop();
-  const {t, languages} = XCTI18n;
+  const {t, languages, languageOptions} = XCTI18n;
   const service = globalThis.xctTranslationService;
   if (!service) return;
   const records = new Map(), translations = new Map(), callbacks = new Map();
@@ -62,7 +62,7 @@
     callbacks.delete(id);
     return value;
   }
-  const displayNames = typeof Intl?.DisplayNames === 'function' ? new Intl.DisplayNames([XCTI18n.language || 'en'], {type:'language'}) : null;
+  const displayNames = typeof Intl?.DisplayNames === 'function' ? new Intl.DisplayNames([XCTI18n.uiLanguage || 'en'], {type:'language'}) : null;
   const languageName = code => languages.find(([id]) => id === code)?.[1] || (code && displayNames?.of(code)) || code;
   function languageCode(raw) {
     return XCTI18n.translationLanguage(raw);
@@ -85,6 +85,7 @@
     r.engineSelect.disabled = r.state === 'sending';
     r.toggle.disabled = r.state === 'sending';
     r.body.textContent = r.translation || (r.state === 'sending' ? t('sending') : busy ? t(r.slow ? 'replySlow' : 'translating') : '');
+    r.body.lang = r.translation ? XCTI18n.languageTag(language(r)) : XCTI18n.uiLanguage;
     r.bodyRow.hidden = !r.body.textContent;
     const hasActions = Boolean(r.translation) && r.state !== 'sending';
     r.bodyActions.hidden = !hasActions;
@@ -95,7 +96,7 @@
     const overLimit = Boolean(r.translation) && r.context.isPremium === false ? weightedLength(r.translation) : 0;
     const showLengthWarning = overLimit > NON_PREMIUM_LIMIT;
     r.lengthWarning.hidden = !showLengthWarning;
-    r.lengthWarning.textContent = showLengthWarning ? t('replyLengthWarning', [String(overLimit), String(NON_PREMIUM_LIMIT)]) : '';
+    r.lengthWarning.textContent = showLengthWarning ? t('replyLengthWarning', [XCTI18n.formatNumber(overLimit), XCTI18n.formatNumber(NON_PREMIUM_LIMIT)]) : '';
     r.status.textContent = r.error ? t(r.error) : !language(r) ? t('replyChooseLanguage') :
       r.state === 'sending' ? t('sending') : r.pendingSend ? t('replyWaitingToSend') :
       r.translation && intercept ? t('replyEnterHint') : r.translation ? t('replyPreviewOnly') : '';
@@ -280,6 +281,7 @@
   }
   function mount(input, info) {
     const host = document.createElement('div'); host.className = 'xct-reply-preview';
+    host.lang = XCTI18n.uiLanguage;
     const root = host.attachShadow({mode:'open'});
     root.innerHTML = `<style>
       :host{display:block;width:100%;min-width:0;margin:6px 0 10px;flex:0 0 auto;color:inherit;font:13px/1.5 system-ui;white-space:normal;text-align:start}
@@ -290,10 +292,10 @@
       header,footer{flex-wrap:wrap;margin-bottom:-4px}
       header > *,footer > *{margin-bottom:4px}
       header > :not(:last-child),label > :not(:last-child),footer > :not(:last-child){margin-inline-end:10px}
-      .language-label{flex:1.4 1 170px;min-width:0}.engine-label{flex:1 1 140px;min-width:0}
+      .language-label{position:relative;flex:1.4 1 170px;min-width:0}.engine-label{flex:1 1 140px;min-width:0}
       .language-label > .label-text,.engine-label > span{flex:none;white-space:nowrap}
-      .info-tip{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:14px;height:14px;border-radius:50%;background:#769287;color:#fff;font:700 10px/1 Arial,sans-serif;border:0;cursor:help;margin-inline-start:-4px;margin-inline-end:10px}
-      .info-tip span{display:none;position:absolute;z-index:4;left:0;bottom:calc(100% + 6px);width:max-content;max-width:240px;padding:6px 8px;border-radius:6px;background:Canvas;color:CanvasText;border:1px solid currentColor;font:400 12px/1.4 system-ui;white-space:normal;text-align:start}
+      .info-tip{position:static;display:inline-flex;align-items:center;justify-content:center;flex:none;width:14px;height:14px;border-radius:50%;background:#769287;color:#fff;font:700 10px/1 Arial,sans-serif;border:0;cursor:help;margin-inline-start:-4px;margin-inline-end:10px}
+      .info-tip span{display:none;position:absolute;z-index:4;inset-inline-start:0;bottom:calc(100% + 6px);width:max-content;max-width:240px;padding:6px 8px;border-radius:6px;background:Canvas;color:CanvasText;border:1px solid currentColor;font:400 12px/1.4 system-ui;white-space:normal;text-align:start}
       .info-tip:is(:hover,:focus-visible) span{display:block}.info-tip:focus-visible{outline:2px solid #1d9bf0;outline-offset:2px}
       select{appearance:none;box-sizing:border-box;min-width:0;flex:1;height:30px;padding-inline:10px 28px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:6px;background-color:transparent;color:inherit;font:inherit;cursor:pointer}
       select{background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath fill='%238b98a5' d='M0 0h10L5 6z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-origin: border-box; background-position: right 10px center; background-size: 10px 6px;}
@@ -308,7 +310,7 @@
       .status{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
       .intercept{min-height:24px;white-space:nowrap;cursor:pointer}
       input{accent-color:#1d9bf0;width:16px;height:16px;margin:0}
-      button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;position:relative;width:30px;height:30px;flex:none;padding:5px;border:0;border-radius:6px;color:inherit;background:transparent;cursor:pointer}button:disabled{opacity:.5;cursor:default}button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}button:hover:not(:disabled){background:color-mix(in srgb,currentColor 12%,transparent)}button span{display:none;position:absolute;z-index:4;right:0;bottom:calc(100% + 5px);width:max-content;max-width:220px;padding:4px 8px;border-radius:5px;background:Canvas;color:CanvasText;border:1px solid currentColor}button:is(:hover,:focus-visible) span{display:block}:is(button,select,input):focus-visible{outline:2px solid #1d9bf0;outline-offset:3px}
+      button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;position:relative;width:30px;height:30px;flex:none;padding:5px;border:0;border-radius:6px;color:inherit;background:transparent;cursor:pointer}button:disabled{opacity:.5;cursor:default}button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}button:hover:not(:disabled){background:color-mix(in srgb,currentColor 12%,transparent)}button span{display:none;position:absolute;z-index:4;inset-inline-end:0;bottom:calc(100% + 5px);width:max-content;max-width:220px;padding:4px 8px;border-radius:5px;background:Canvas;color:CanvasText;border:1px solid currentColor}button:is(:hover,:focus-visible) span{display:block}:is(button,select,input):focus-visible{outline:2px solid #1d9bf0;outline-offset:3px}
       [data-busy=true] p::before{content:'';display:inline-block;width:10px;height:10px;margin-inline-end:10px;vertical-align:-2px;border:2px solid color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor;border-radius:50%;animation:xct-reply-spin .8s linear infinite}
       @keyframes xct-reply-spin{to{transform:rotate(1turn)}}
       @media(prefers-reduced-motion:reduce){[data-busy=true] p::before{animation:none}}
@@ -324,7 +326,7 @@
     tip.querySelector('span').textContent = t('replyAutoTip');
     root.querySelector('.engine-label span').textContent = t('replyEngineShort');
     root.querySelector('.intercept span').textContent = t('replyIntercept');
-    r.select.replaceChildren(new Option(t('replyAuto'), 'auto'), ...languages.map(([code, name]) => new Option(name, code)));
+    r.select.replaceChildren(new Option(t('replyAuto'), 'auto'), ...languageOptions.map(([code, name]) => new Option(name, code)));
     r.engineSelect.replaceChildren(new Option('Google Translate', 'google'), new Option('Gemini API', 'gemini'), new Option('Ollama', 'ollama'), new Option('AgentRelay', 'relay'));
     r.select.onchange = () => save({replyTargetLanguage:r.select.value});
     r.engineSelect.onchange = async () => {

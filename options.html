@@ -16,7 +16,7 @@
 <header class="bar"><div class="bar-inner"><div class="brand"><img src="icons/icon-48.png" alt="" width="34" height="34"> XTrans</div></div></header>
 <main inert><h1 data-i18n="optsTitle">翻译设置</h1>
 <div class="shell">
-<nav class="sidebar" aria-label="Settings sections">
+<nav class="sidebar" data-i18n-aria-label="optsTitle" aria-label="Translation settings">
 <button type="button" class="nav-item" data-tab="providers" aria-selected="true"><svg aria-hidden="true"><use href="#route"/></svg><span data-i18n="navProviders">翻译引擎</span></button>
 <button type="button" class="nav-item" data-tab="scenes" aria-selected="false"><svg aria-hidden="true"><use href="#sliders"/></svg><span data-i18n="navScenes">引擎选择</span></button>
 <button type="button" class="nav-item" data-tab="preferences" aria-selected="false"><svg aria-hidden="true"><use href="#book"/></svg><span data-i18n="navPreferences">偏好设置</span></button>
@@ -27,7 +27,7 @@
 <h2 id="providers-title"><svg aria-hidden="true"><use href="#route"/></svg><span data-i18n="navProviders">翻译引擎</span></h2>
 
 <div class="provider-split">
-<div class="provider-list" role="tablist" aria-label="Translation providers">
+<div class="provider-list" role="tablist" data-i18n-aria-label="navProviders" aria-label="Translation engines">
 <button type="button" class="provider-item" data-provider="google" aria-selected="true"><strong>Google Translate</strong><span class="badge ready" data-i18n="statusEnabled">已启用</span></button>
 <button type="button" class="provider-item" data-provider="gemini" aria-selected="false"><strong>Gemini API</strong><span class="badge" id="gemini-badge" data-i18n="statusUnconfigured">未配置</span></button>
 <button type="button" class="provider-item" data-provider="ollama" aria-selected="false"><strong>Ollama</strong><span class="badge" id="ollama-badge" data-i18n="statusUnconfigured">未配置</span></button>

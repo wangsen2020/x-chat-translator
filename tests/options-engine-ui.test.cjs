@@ -311,7 +311,7 @@ const vm = require('node:vm');
         addEventListener: () => {},
       },
       window: { addEventListener: () => {} },
-      XCTI18n: { t: k => zhCatalog[k]?.message || k, localize: () => {}, languages: [['en', 'English'], ['zh-CN', '简体中文']], readingLanguage: 'zh-CN', language: 'zh-CN' },
+      XCTI18n: { t: k => zhCatalog[k]?.message || k, localize: () => {}, languageOptions: [['en', 'English · 英语'], ['zh-CN', '简体中文']], readingLanguage: 'zh-CN', language: 'zh-CN', uiLanguage: 'zh-CN', uiDirection: 'ltr' },
       XCTRelay: {
         origin: a => new URL(a).origin,
         message: async (type) => {

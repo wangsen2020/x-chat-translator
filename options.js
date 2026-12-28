@@ -1,4 +1,4 @@
-const {t,localize,languages,readingLanguage} = XCTI18n;
+const {t,localize,languageOptions:languages,readingLanguage} = XCTI18n;
 const el = id => document.getElementById(id);
 const samples = [
   {id:'field',name:'Field Notes',text:'La lumière revient sur le lac.',en:'The light returns to the lake.','zh-CN':'湖面又有了光。'},
@@ -556,8 +556,8 @@ chrome.storage.onChanged.addListener((changes,area)=>{
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 
 (async()=>{
-  localize();document.title=t('optsTitle')+' · XTrans';document.documentElement.lang=XCTI18n.language;
-  document.documentElement.dir=chrome.i18n.getMessage('@@bidi_dir')||'ltr';
+  localize();document.title=t('optsTitle')+' · XTrans';document.documentElement.lang=XCTI18n.uiLanguage;
+  document.documentElement.dir=XCTI18n.uiDirection;
   el('language').replaceChildren(...languages.map(([code,label])=>new Option(label,code)));emptyList();
   const [prefs,config]=await Promise.all([chrome.storage.local.get(['postsEnabled','incomingLanguage','postDisplayMode','optionsTheme','skipNativeLanguage','enabledProviders']),XCTRelay.message('XCT_RELAY_READ'),refreshGrantedPermissions()]);
   readPrefs(prefs);

@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [Español](README.es.md)
 
-**Version:** `1.12.0` · **Chrome Web Store:** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **Website:** [goodexts.com/x-chat-translator](https://goodexts.com/x-chat-translator)
+**Version:** `1.12.1` · **Chrome Web Store:** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **Website:** [goodexts.com/x-chat-translator](https://goodexts.com/x-chat-translator)
 
 A Chrome MV3 extension for **X (Twitter)** that keeps your original text intact while translating **timeline posts**, **reply drafts**, **incoming DMs**, and **outgoing DMs** — with independent engine routing across all five scenes.
 
@@ -28,7 +28,9 @@ Quick toggles and language selectors with `?` hover tooltips in the toolbar popu
 
 ## Core Features
 
-- **249 Google Translate language options**: Includes Bengali, Hindi, Urdu, traditional Chinese, Cantonese, and the complete Google Translate web language picker verified on 2026-12-28. One shared, localized list covers the toolbar popup, reading preferences, reply drafts, and both DM directions. [Language coverage and validation](docs/google-translate-languages.md).
+- **249 Google Translate language options**: Includes Bengali, Hindi, Urdu, traditional Chinese, Cantonese, and the complete Google Translate web language picker verified on 2026-12-28. One shared list covers the toolbar popup, reading preferences, reply drafts, and both DM directions. Choices show the native name first, followed by the UI translation (for example, বাংলা · Bengali). [Language coverage and validation](docs/google-translate-languages.md).
+
+  The interface is localized in English, simplified Chinese, Latin American Spanish, Japanese, and Korean, with English fallback for other browser languages. Translation targets remain independent of the interface language.
 
 - **Long posts, paragraph by paragraph**: Preserve inline links and emoji while lazily translating visible paragraphs; switch each paragraph between bilingual and translated views.
 - **Reply preview actions**: Copy or fill the translation into the composer, show a length warning when the account is confirmed non-Premium, and handle long-reply NoteTweet requests.

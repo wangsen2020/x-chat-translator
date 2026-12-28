@@ -160,10 +160,10 @@
     "message": "Abrir X Chat"
   },
   "sidebarHint": {
-    "message": "Los ajustes de chat aparecen a la derecha de X Chat."
+    "message": "Los ajustes de chat aparecen junto a tu conversación en X Chat."
   },
   "privacyHint": {
-    "message": "El texto se envía al motor de cada escenario: Google Translate, Gemini API o IA mediante AgentRelay. El contenido omitido no genera solicitudes de traducción."
+    "message": "El texto se envía al motor elegido: Google Translate, Gemini API, Ollama local o IA mediante AgentRelay. El contenido omitido no se envía a traducir."
   },
   "lang_en": {
     "message": "Inglés"
@@ -1318,5 +1318,8 @@
         "content": "$2"
       }
     }
+  },
+  "uiLocale": {
+    "message": "es-419"
   }
 }
