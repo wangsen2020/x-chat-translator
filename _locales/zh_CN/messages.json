@@ -160,10 +160,10 @@
     "message": "打开 X Chat"
   },
   "sidebarHint": {
-    "message": "设置会在 X Chat 页面右侧显示。"
+    "message": "聊天设置显示在 X Chat 会话旁。"
   },
   "privacyHint": {
-    "message": "待翻译文字发送至各场景所选引擎：Google 翻译、Gemini API 或经 AgentRelay 接入的 AI。跳过的母语内容不会发送翻译请求。"
+    "message": "待翻译文字发送至所选引擎：Google 翻译、Gemini API、本机 Ollama 或经 AgentRelay 接入的 AI。跳过的母语内容不会发送翻译请求。"
   },
   "lang_en": {
     "message": "英语"
@@ -1318,5 +1318,8 @@
         "content": "$2"
       }
     }
+  },
+  "uiLocale": {
+    "message": "zh-CN"
   }
 }

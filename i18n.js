@@ -162,10 +162,10 @@
     "message": "Open X Chat"
   },
   "sidebarHint": {
-    "message": "Chat settings appear on the right side of X Chat."
+    "message": "Chat settings appear beside your conversation in X Chat."
   },
   "privacyHint": {
-    "message": "Text is sent to the engine selected for each scenario: Google Translate, Gemini API, or AI through AgentRelay. Skipped native-language text makes no translation request."
+    "message": "Text goes to the selected engine: Google Translate, Gemini API, local Ollama, or AI through AgentRelay. Skipped native-language text is not sent for translation."
   },
   "lang_en": {
     "message": "English"
@@ -1290,6 +1290,9 @@
         "content": "$2"
       }
     }
+  },
+  "uiLocale": {
+    "message": "en"
   }
 };
   const cache = new Map();
@@ -1311,6 +1314,22 @@
     cache.set(cacheKey, text);
     return text;
   }
+  // A catalog-owned marker follows Chrome's actual message fallback, independently
+  // of the browser locale used to choose the user's reading language.
+  let uiLanguage = 'en';
+  try { uiLanguage = Intl.getCanonicalLocales(t('uiLocale').replaceAll('_', '-'))[0] || 'en'; } catch {}
+  const uiDirection = (() => {
+    try {
+      const locale = new Intl.Locale(uiLanguage);
+      return (locale.getTextInfo?.() || locale.textInfo)?.direction || 'ltr';
+    } catch { return 'ltr'; }
+  })();
+  const numberFormatter = new Intl.NumberFormat(uiLanguage);
+  const formatNumber = value => numberFormatter.format(value);
+  function languageTag(raw) {
+    try { return Intl.getCanonicalLocales(String(raw || 'und').replaceAll('_', '-'))[0] || 'und'; }
+    catch { return 'und'; }
+  }
   // Google Translate web language picker, verified 2026-12-28. Keep exact service codes.
   // Source: https://translate.google.com/?hl=en (includes newer languages than Cloud NMT).
   const codes = ["ab","ace","ach","aa","af","sq","alz","am","ar","hy","as","av","awa","ay","az","ban","bal","bm","bci","ba","eu","btx","bts","bbc","be","bem","bn","bew","bho","bik","bs","br","bg","bua","yue","ca","ceb","ch","ce","ny","zh-CN","zh-TW","chk","cv","co","crh","crh-Latn","hr","cs","da","fa-AF","dv","din","doi","dov","nl","dyu","dz","en","eo","et","ee","fo","fj","tl","fi","fon","fr","fr-CA","fy","fur","ff","gaa","gl","ka","de","el","gn","gu","ht","cnh","ha","haw","iw","hil","hi","hmn","hu","hrx","iba","is","ig","ilo","id","iu-Latn","iu","ga","it","jam","ja","jw","kac","kl","kn","kr","pam","kk","kha","km","cgg","kg","rw","ktu","trp","kv","gom","ko","kri","ku","ckb","ky","lo","ltg","la","lv","lij","li","ln","lt","lmo","lg","luo","lb","mk","mad","mai","mak","mg","ms","ms-Arab","ml","mt","mam","gv","mi","mr","mh","mwr","mfe","chm","mni-Mtei","min","lus","mn","my","nhe","ndc-ZW","nr","new","ne","bm-Nkoo","no","nus","oc","or","om","os","pag","pap","ps","fa","pl","pt","pt-PT","pa","pa-Arab","qu","kek","rom","ro","rn","ru","se","sm","sg","sa","sat-Latn","sat","gd","nso","sr","st","crs","shn","sn","scn","szl","sd","si","sk","sl","so","es","su","sus","sw","ss","sv","ty","tg","ber-Latn","ber","ta","tt","te","tet","th","bo","ti","tiv","tpi","to","lua","ts","tn","tcy","tum","tr","tk","tyv","ak","udm","uk","ur","ug","uz","ve","vec","vi","war","cy","wo","xh","sah","yi","yo","yua","zap","zu"];
@@ -1319,17 +1338,288 @@
     const locale = String(raw || '').replaceAll('_', '-').toLowerCase();
     const exact = codes.find(code => code.toLowerCase() === locale);
     if (exact) return exact;
-    const base = locale.split('-')[0];
-    if (base === 'zh') return /(?:^|-)(?:tw|hk|mo|hant)(?:-|$)/.test(locale) ? 'zh-TW' : 'zh-CN';
+    const parts = locale.split('-');
+    const base = parts[0];
+    if (base === 'zh') {
+      if (parts.includes('hans')) return 'zh-CN';
+      if (parts.includes('hant')) return 'zh-TW';
+      return parts.some(part => ['tw','hk','mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+    }
+    const script = parts.find(part => /^[a-z]{4}$/.test(part));
+    const scripted = script && codes.find(code => code.toLowerCase() === base + '-' + script);
+    if (scripted) return scripted;
+    const regional = codes.find(code => {
+      const pair = code.toLowerCase().split('-');
+      return pair[0] === base && pair[1]?.length === 2 && parts.includes(pair[1]);
+    });
+    if (regional) return regional;
     return aliases[base] || (codes.includes(base) ? base : '');
   }
   const readingLanguage = translationLanguage(language) || 'en';
   const common = ['en','es','ja','ko','fr','de','pt','ar','ru','zh-CN','vi'];
   const label = code => t('lang_' + code.replaceAll('-', '_'));
   let collator;
-  try { collator = new Intl.Collator(language.replaceAll('_', '-')); } catch { collator = new Intl.Collator('en'); }
+  try { collator = new Intl.Collator(uiLanguage); } catch { collator = new Intl.Collator('en'); }
   const remaining = codes.filter(code => !common.includes(code)).sort((a, b) => collator.compare(label(a), label(b)));
   const languages = [...common, ...remaining].map(code => [code, label(code)]);
+  // Autonyms from MediaWiki/ICU; unverified names retain Google's English name.
+  // See tests/fixtures/language-autonyms.json for source/fallback coverage.
+  const nativeLanguageNames = {
+    "ab": "аԥсшәа",
+    "ace": "Acèh",
+    "ach": "Acholi",
+    "aa": "Qafár af",
+    "af": "Afrikaans",
+    "sq": "shqip",
+    "alz": "Alur",
+    "am": "አማርኛ",
+    "ar": "العربية",
+    "hy": "հայերեն",
+    "as": "অসমীয়া",
+    "av": "авар",
+    "awa": "अवधी",
+    "ay": "Aymar aru",
+    "az": "azərbaycanca",
+    "ban": "Basa Bali",
+    "bal": "Baluchi",
+    "bm": "bamanankan",
+    "bci": "wawle",
+    "ba": "башҡортса",
+    "eu": "euskara",
+    "btx": "Batak Karo",
+    "bts": "Batak Simalungun",
+    "bbc": "Batak Toba",
+    "be": "беларуская",
+    "bem": "Ichibemba",
+    "bn": "বাংলা",
+    "bew": "Betawi",
+    "bho": "भोजपुरी",
+    "bik": "Bikol",
+    "bs": "bosanski",
+    "br": "brezhoneg",
+    "bg": "български",
+    "bua": "буряад",
+    "yue": "粵語",
+    "ca": "català",
+    "ceb": "Cebuano",
+    "ch": "Chamoru",
+    "ce": "нохчийн",
+    "ny": "Chi-Chewa",
+    "zh-CN": "简体中文",
+    "zh-TW": "繁體中文",
+    "chk": "Chuukese",
+    "cv": "чӑвашла",
+    "co": "corsu",
+    "crh": "къырымтатарджа (Кирилл)",
+    "crh-Latn": "qırımtatarca (Latin)",
+    "hr": "hrvatski",
+    "cs": "čeština",
+    "da": "dansk",
+    "fa-AF": "دری",
+    "dv": "ދިވެހިބަސް",
+    "din": "Thuɔŋjäŋ",
+    "doi": "डोगरी",
+    "dov": "Dombe",
+    "nl": "Nederlands",
+    "dyu": "Dyula",
+    "dz": "ཇོང་ཁ",
+    "en": "English",
+    "eo": "Esperanto",
+    "et": "eesti",
+    "ee": "eʋegbe",
+    "fo": "føroyskt",
+    "fj": "Na Vosa Vakaviti",
+    "tl": "Filipino",
+    "fi": "suomi",
+    "fon": "fɔ̀ngbè",
+    "fr": "français",
+    "fr-CA": "français canadien",
+    "fy": "Frysk",
+    "fur": "furlan",
+    "ff": "Fulfulde",
+    "gaa": "Ga",
+    "gl": "galego",
+    "ka": "ქართული",
+    "de": "Deutsch",
+    "el": "Ελληνικά",
+    "gn": "Avañe'ẽ",
+    "gu": "ગુજરાતી",
+    "ht": "Kreyòl ayisyen",
+    "cnh": "Hakha Chin",
+    "ha": "Hausa",
+    "haw": "Hawaiʻi",
+    "iw": "עברית",
+    "hil": "Ilonggo",
+    "hi": "हिन्दी",
+    "hmn": "Hmong",
+    "hu": "magyar",
+    "hrx": "Hunsrik",
+    "iba": "Jaku Iban",
+    "is": "íslenska",
+    "ig": "Igbo",
+    "ilo": "Ilokano",
+    "id": "Bahasa Indonesia",
+    "iu-Latn": "inuktitut",
+    "iu": "ᐃᓄᒃᑎᑐᑦ",
+    "ga": "Gaeilge",
+    "it": "italiano",
+    "jam": "Patois",
+    "ja": "日本語",
+    "jw": "Jawa",
+    "kac": "Jingpo",
+    "kl": "kalaallisut",
+    "kn": "ಕನ್ನಡ",
+    "kr": "kanuri",
+    "pam": "Kapampangan",
+    "kk": "қазақша",
+    "kha": "Khasi",
+    "km": "ភាសាខ្មែរ",
+    "cgg": "Rukiga",
+    "kg": "Kongo",
+    "rw": "Ikinyarwanda",
+    "ktu": "Kituba",
+    "trp": "Kokborok",
+    "kv": "коми",
+    "gom": "गोंयची कोंकणी / Gõychi Konknni",
+    "ko": "한국어",
+    "kri": "Krio",
+    "ku": "kurdî",
+    "ckb": "کوردی",
+    "ky": "кыргызча",
+    "lo": "ລາວ",
+    "ltg": "latgaļu",
+    "la": "Latina",
+    "lv": "latviešu",
+    "lij": "Ligure",
+    "li": "Limburgs",
+    "ln": "lingála",
+    "lt": "lietuvių",
+    "lmo": "lombard",
+    "lg": "Luganda",
+    "luo": "Dholuo",
+    "lb": "Lëtzebuergesch",
+    "mk": "македонски",
+    "mad": "Madhurâ",
+    "mai": "मैथिली",
+    "mak": "Makassar",
+    "mg": "Malagasy",
+    "ms": "Bahasa Melayu",
+    "ms-Arab": "بهاس ملايو",
+    "ml": "മലയാളം",
+    "mt": "Malti",
+    "mam": "Mam",
+    "gv": "Gaelg",
+    "mi": "Māori",
+    "mr": "मराठी",
+    "mh": "Ebon",
+    "mwr": "Marwadi",
+    "mfe": "kreol morisien",
+    "chm": "олык марий",
+    "mni-Mtei": "ꯃꯤꯇꯩ ꯂꯣꯟ",
+    "min": "Minangkabau",
+    "lus": "Mizo ţawng",
+    "mn": "монгол",
+    "my": "မြန်မာဘာသာ",
+    "nhe": "Nahuatl (Eastern Huasteca)",
+    "ndc-ZW": "Ndau",
+    "nr": "isiNdebele seSewula",
+    "new": "नेपाल भाषा",
+    "ne": "नेपाली",
+    "bm-Nkoo": "ߒߞߏ",
+    "no": "norsk",
+    "nus": "Thok Nath",
+    "oc": "occitan",
+    "or": "ଓଡ଼ିଆ",
+    "om": "Oromoo",
+    "os": "ирон",
+    "pag": "Pangasinan",
+    "pap": "Papiamentu",
+    "ps": "پښتو",
+    "fa": "فارسی",
+    "pl": "polski",
+    "pt": "português (Brasil)",
+    "pt-PT": "português europeu",
+    "pa": "ਪੰਜਾਬੀ",
+    "pa-Arab": "پنجابی",
+    "qu": "Runa Simi",
+    "kek": "Qʼeqchiʼ",
+    "rom": "Romani",
+    "ro": "română",
+    "rn": "ikirundi",
+    "ru": "русский",
+    "se": "davvisámegiella",
+    "sm": "Gagana Samoa",
+    "sg": "Sängö",
+    "sa": "संस्कृतम्",
+    "sat-Latn": "Santali (Latin)",
+    "sat": "ᱥᱟᱱᱛᱟᱲᱤ",
+    "gd": "Gàidhlig",
+    "nso": "Sesotho sa Leboa",
+    "sr": "српски / srpski",
+    "st": "Sesotho",
+    "crs": "Seychellois Creole",
+    "shn": "တႆး",
+    "sn": "chiShona",
+    "scn": "sicilianu",
+    "szl": "ślůnski",
+    "sd": "سنڌي",
+    "si": "සිංහල",
+    "sk": "slovenčina",
+    "sl": "slovenščina",
+    "so": "Soomaaliga",
+    "es": "español",
+    "su": "Sunda",
+    "sus": "Susu",
+    "sw": "Kiswahili",
+    "ss": "SiSwati",
+    "sv": "svenska",
+    "ty": "reo tahiti",
+    "tg": "тоҷикӣ",
+    "ber-Latn": "Tamazight",
+    "ber": "Tamazight (Tifinagh)",
+    "ta": "தமிழ்",
+    "tt": "татарча / tatarça",
+    "te": "తెలుగు",
+    "tet": "tetun",
+    "th": "ไทย",
+    "bo": "བོད་ཡིག",
+    "ti": "ትግርኛ",
+    "tiv": "Tiv",
+    "tpi": "Tok Pisin",
+    "to": "lea faka-Tonga",
+    "lua": "ciluba",
+    "ts": "Xitsonga",
+    "tn": "Setswana",
+    "tcy": "ತುಳು",
+    "tum": "chiTumbuka",
+    "tr": "Türkçe",
+    "tk": "Türkmençe",
+    "tyv": "тыва дыл",
+    "ak": "Akan",
+    "udm": "удмурт",
+    "uk": "українська",
+    "ur": "اردو",
+    "ug": "ئۇيغۇرچە / Uyghurche",
+    "uz": "oʻzbekcha / ўзбекча",
+    "ve": "Tshivenda",
+    "vec": "vèneto",
+    "vi": "Tiếng Việt",
+    "war": "Winaray",
+    "cy": "Cymraeg",
+    "wo": "Wolof",
+    "xh": "isiXhosa",
+    "sah": "саха тыла",
+    "yi": "ייִדיש",
+    "yo": "Yorùbá",
+    "yua": "maaya t’aan",
+    "zap": "Zapotec",
+    "zu": "isiZulu"
+  };
+  const comparable = value => value.normalize('NFKC').toLocaleLowerCase();
+  const languageOptions = languages.map(([code, translated]) => {
+    const native = nativeLanguageNames[code];
+    return [code, comparable(native) === comparable(translated) ? native : native + ' · ' + translated];
+  });
   function localize(root = document) {
     for (const attr of ['data-i18n','data-i18n-title','data-i18n-aria-label','data-i18n-placeholder']) {
       root.querySelectorAll('[' + attr + ']').forEach(el => {
@@ -1343,11 +1633,20 @@
       const code = String(value || '').toLowerCase().split(/[-_]/)[0];
       return aliases[code] || code;
     };
+    const matches = source => {
+      let resolved = translationLanguage(source);
+      // A detector often reports only a base language. Prefer an explicit
+      // same-language script/region marker instead of skipping a conversion.
+      if (!/[-_]/.test(source) && base(source) === base(marked) && /[-_]/.test(marked)) {
+        resolved = translationLanguage(marked) || resolved;
+      }
+      return Boolean(resolved && resolved === translationLanguage(target));
+    };
     try {
       const clean = text.replace(/https?:\/\/\S+/g, '').trim();
       const result = await chrome.i18n.detectLanguage(clean);
       const best = result.languages?.[0];
-      if (result.isReliable && best?.percentage >= 80) return base(best.language) === base(target);
+      if (result.isReliable && best?.percentage >= 80) return matches(best.language);
       // CLD marks short Chinese text unreliable even at 100%. Require both
       // its Chinese result and predominantly Han script; mixed or kana text
       // must keep translating rather than being skipped on a weak guess.
@@ -1355,10 +1654,10 @@
       const han = clean.match(/\p{Script=Han}/gu) || [];
       if (base(best?.language) === 'zh' && best.percentage >= 90 && letters.length &&
           han.length / letters.length >= 0.8 && !/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(clean)) {
-        return base(target) === 'zh';
+        return matches('zh');
       }
     } catch {}
-    return Boolean(marked && base(marked) !== 'und' && base(marked) === base(target));
+    return Boolean(marked && base(marked) !== 'und' && matches(marked));
   }
-  globalThis.XCTI18n = { t, language, readingLanguage, languages, localize, matchesLanguage, translationLanguage };
+  globalThis.XCTI18n = { t, language, uiLanguage, uiDirection, formatNumber, languageTag, readingLanguage, languages, localize, matchesLanguage, translationLanguage, languageOptions };
 })();

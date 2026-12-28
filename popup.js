@@ -1,7 +1,7 @@
-const { t, localize, languages, readingLanguage: defaultReadingLanguage, language } = globalThis.XCTI18n;
+const { t, localize, languageOptions: languages, readingLanguage: defaultReadingLanguage, uiLanguage, uiDirection } = globalThis.XCTI18n;
 localize();
-document.documentElement.lang = language;
-document.documentElement.dir = chrome.i18n.getMessage('@@bidi_dir') || 'ltr';
+document.documentElement.lang = uiLanguage;
+document.documentElement.dir = uiDirection;
 const postsEnabled = document.querySelector('#posts-enabled');
 const readingLanguage = document.querySelector('#reading-language');
 const repliesEnabled = document.querySelector('#replies-enabled');

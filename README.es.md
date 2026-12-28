@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | **Español**
 
-**Versión:** `1.12.0` · **Chrome Web Store:** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **Sitio web:** [goodexts.com/es/x-chat-translator](https://goodexts.com/es/x-chat-translator)
+**Versión:** `1.12.1` · **Chrome Web Store:** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **Sitio web:** [goodexts.com/es/x-chat-translator](https://goodexts.com/es/x-chat-translator)
 
 Extensión Chrome MV3 para **X (Twitter)** que mantiene tu texto original intacto mientras traduce **publicaciones del timeline**, **borradores de respuestas** y **mensajes directos (DM) entrantes y salientes**, con asignación independiente de motores para cada escenario.
 
@@ -28,6 +28,7 @@ Popup con pestañas Básico / Avanzado e iconos `?` informativos, junto con tarj
 
 ## Características principales
 
+- **249 opciones de Google Translate**: incluye bengalí y muestra primero el nombre propio de cada idioma en todos los selectores; usa el nombre en inglés cuando no hay un nombre propio verificado. La interfaz está disponible en inglés, chino simplificado, español latinoamericano, japonés y coreano; otros idiomas del navegador usan inglés. El idioma de traducción se elige independientemente de la interfaz.
 - **5 escenarios independientes**: elige distintos motores para Publicaciones, Artículos, Respuestas, Chat entrante y Chat saliente, y cambia de motor al instante desde la cabecera de vista previa de respuesta.
 - **4 motores disponibles**: **Google Translate** (gratuito, sin configuración), **Gemini API (BYOK)** (clave local, prueba de conexión, caché persistente en IndexedDB); **Ollama** (modelo local instalado por separado) y **AgentRelay** (detección e intercambio de token en un clic mediante Native Messaging `com.goodexts.agentrelay`).
 - **Protección de escritura rápida e IME**: rebote de `900 ms`, cola de vuelo único (envía solo el último borrador al completarse la petición en curso), caché en memoria + IndexedDB y detección sin conexión con `LanguageDetector` (respaldo con `chrome.i18n.detectLanguage`).

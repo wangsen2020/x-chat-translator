@@ -160,10 +160,10 @@
     "message": "Open X Chat"
   },
   "sidebarHint": {
-    "message": "Chat settings appear on the right side of X Chat."
+    "message": "Chat settings appear beside your conversation in X Chat."
   },
   "privacyHint": {
-    "message": "Text is sent to the engine selected for each scenario: Google Translate, Gemini API, or AI through AgentRelay. Skipped native-language text makes no translation request."
+    "message": "Text goes to the selected engine: Google Translate, Gemini API, local Ollama, or AI through AgentRelay. Skipped native-language text is not sent for translation."
   },
   "lang_en": {
     "message": "English"
@@ -1318,5 +1318,8 @@
         "content": "$2"
       }
     }
+  },
+  "uiLocale": {
+    "message": "en"
   }
 }

@@ -227,6 +227,7 @@
   function success(r,text) {
     if (!current(r)) return;
     settle(r); r.text = text; r.body.textContent = text;
+    r.body.lang = XCTI18n.languageTag(r.language);
     r.label.textContent = t('translationLabel',service.languages.find(([code])=>code === language)?.[1] || language);
     r.host.hidden = text.replace(/\s/g,'') === r.source.replace(/\s/g,'');
     r.retry.hidden = true; render(r);
@@ -355,6 +356,7 @@
   function mount(node,source,article = false) {
     const host = document.createElement('div');
     host.className = 'xct-post-translation';
+    host.lang = XCTI18n.uiLanguage;
     if (article) node.setAttribute('data-xct-article-block','');
     host.hidden = true;
     const root = host.attachShadow({mode:'open'});
@@ -458,6 +460,7 @@
   function mountLongPost(node, source, paragraphs) {
     const host = document.createElement('div');
     host.className = 'xct-post-translation xct-long-post';
+    host.lang = XCTI18n.uiLanguage;
     host.hidden = true;
     const root = host.attachShadow({mode:'open'});
     root.innerHTML = `<style>
@@ -489,6 +492,7 @@
       paraEl.className = 'xct-para';
       const sourceEl = document.createElement('div');
       sourceEl.className = 'xct-para-source';
+      sourceEl.lang = node.lang || 'und';
       sourceEl.setAttribute('dir', 'auto');
       for (const n of item.nodes) sourceEl.append(n);
       const sectionEl = document.createElement('section');
