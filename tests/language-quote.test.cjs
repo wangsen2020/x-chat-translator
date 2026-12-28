@@ -28,6 +28,7 @@ const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
   const input = {isConnected:true, matches:()=>true, getAttribute:()=> 'tweetTextarea_0', __reactFiber$test:{memoizedProps:props},
     parentElement:{querySelectorAll:()=> [button]}};
   const bridgeContext = {URL, window:{fetch:()=>{}}, XMLHttpRequest:{prototype:{open(){},send(){}}},
+    XCTDom:{matches:()=>true,findComposerSubmit:()=>button,findComposerScope:()=>null},
     document:{querySelector:()=> input, addEventListener(){}}, location:{href:'https://x.com/compose/post',origin:'https://x.com'}};
   const bridge = read('reply-bridge.js').replace('  window.fetch = fetchReply;',
     '  globalThis.fixture = {context, targetMatches, rewrite, sourceKey};\n  window.fetch = fetchReply;');

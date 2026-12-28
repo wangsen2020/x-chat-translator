@@ -30,6 +30,9 @@ Quick toggles and language selectors with `?` hover tooltips in the toolbar popu
 
 - **249 Google Translate language options**: Includes Bengali, Hindi, Urdu, traditional Chinese, Cantonese, and the complete Google Translate web language picker verified on 2026-12-28. One shared, localized list covers the toolbar popup, reading preferences, reply drafts, and both DM directions. [Language coverage and validation](docs/google-translate-languages.md).
 
+- **Long posts, paragraph by paragraph**: Preserve inline links and emoji while lazily translating visible paragraphs; switch each paragraph between bilingual and translated views.
+- **Reply preview actions**: Copy or fill the translation into the composer, show a length warning when the account is confirmed non-Premium, and handle long-reply NoteTweet requests.
+
 - **Lazy article blocks**: Article details use the same translation and bounded cache pipeline as posts, under a separate **Article** category. Only visible text blocks are collected; scrolling back or reopening can reuse cached blocks. Posts and articles have independent engine assignments; existing users initially inherit their post engine. Media, feed cards, and editors are excluded.
 
 - **Skip your language (default on)**: Reading posts and replies already in your reading language makes no translation request. Outgoing reply and quote-post drafts skip translation only when their language matches the selected target. Turn this off in Preferences when needed.

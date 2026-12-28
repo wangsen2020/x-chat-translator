@@ -1292,5 +1292,31 @@
   },
   "lang_zu": {
     "message": "祖鲁语"
+  },
+  "ollamaPermissionDenied": {
+    "message": "请允许扩展访问本机 Ollama 地址（127.0.0.1 或 localhost）。"
+  },
+  "replyCopy": {
+    "message": "复制译文"
+  },
+  "replyCopied": {
+    "message": "已复制"
+  },
+  "replyFillInput": {
+    "message": "填充到输入框"
+  },
+  "replyFilled": {
+    "message": "已填充到输入框"
+  },
+  "replyLengthWarning": {
+    "message": "译文约 $COUNT$/$LIMIT$ 字符，非 Premium 账号可能超出回复长度限制。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
   }
 }

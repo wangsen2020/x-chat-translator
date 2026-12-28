@@ -1292,5 +1292,31 @@
   },
   "lang_hil": {
     "message": "힐리가이논어"
+  },
+  "ollamaPermissionDenied": {
+    "message": "로컬 Ollama 주소(127.0.0.1 또는 localhost)에 대한 액세스를 허용해 주세요."
+  },
+  "replyCopy": {
+    "message": "번역 복사"
+  },
+  "replyCopied": {
+    "message": "복사됨"
+  },
+  "replyFillInput": {
+    "message": "입력창에 채우기"
+  },
+  "replyFilled": {
+    "message": "입력창에 채움"
+  },
+  "replyLengthWarning": {
+    "message": "번역이 약 $COUNT$/$LIMIT$자로 비 Premium 답글 글자 수 제한을 초과할 수 있습니다.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
   }
 }

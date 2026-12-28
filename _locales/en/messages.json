@@ -1292,5 +1292,31 @@
   },
   "lang_zu": {
     "message": "Zulu"
+  },
+  "ollamaPermissionDenied": {
+    "message": "Allow access to your local Ollama address (127.0.0.1 or localhost)."
+  },
+  "replyCopy": {
+    "message": "Copy translation"
+  },
+  "replyCopied": {
+    "message": "Copied"
+  },
+  "replyFillInput": {
+    "message": "Fill into input box"
+  },
+  "replyFilled": {
+    "message": "Filled into input"
+  },
+  "replyLengthWarning": {
+    "message": "Translation is ~$COUNT$/$LIMIT$ chars and may exceed the non-Premium reply limit.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "limit": {
+        "content": "$2"
+      }
+    }
   }
 }
