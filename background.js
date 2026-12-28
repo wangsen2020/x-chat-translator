@@ -5,7 +5,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   const text = String(message.text || '').trim();
   const language = String(message.language || 'en');
   const scene = message.scene === 'article' ? 'article' : 'post';
-  if (!text || text.length > 5000 || !/^[a-z]{2}(?:-[A-Z]{2})?$/.test(language)) {
+  if (!text || text.length > 5000 || !/^[a-z]{2,3}(?:-(?:[A-Z][a-z]{3}|[A-Z]{2}))?$/.test(language)) {
     sendResponse({ ok: false, errorCode: 'invalidTranslation' });
     return;
   }
