@@ -197,6 +197,9 @@
   "lang_zh_CN": {
     "message": "Simplified Chinese"
   },
+  "lang_vi": {
+    "message": "Vietnamese"
+  },
   "optsTitle": {
     "message": "Translation settings"
   },
@@ -547,6 +550,28 @@
   },
   "articleTranslation": {
     "message": "Article block translation"
+  },
+  "ollamaPermissionDenied": {
+    "message": "Allow access to your local Ollama address (127.0.0.1 or localhost)."
+  },
+  "replyCopy": {
+    "message": "Copy translation"
+  },
+  "replyCopied": {
+    "message": "Copied"
+  },
+  "replyFillInput": {
+    "message": "Fill into input box"
+  },
+  "replyFilled": {
+    "message": "Filled into input"
+  },
+  "replyLengthWarning": {
+    "message": "Translation is ~$COUNT$/$LIMIT$ chars and may exceed the non-Premium reply limit.",
+    "placeholders": {
+      "count": { "content": "$1" },
+      "limit": { "content": "$2" }
+    }
   }
 };
   const cache = new Map();
@@ -568,7 +593,7 @@
     cache.set(cacheKey, text);
     return text;
   }
-  const codes = ['en','es','ja','ko','fr','de','pt','ar','ru','zh-CN'];
+  const codes = ['en','es','ja','ko','fr','de','pt','ar','ru','zh-CN','vi'];
   const base = language.toLowerCase().split(/[-_]/)[0];
   const readingLanguage = base === 'zh' ? 'zh-CN' : codes.includes(base) ? base : 'en';
   const languages = codes.map(code => [code, t('lang_' + code.replace('-', '_'))]);

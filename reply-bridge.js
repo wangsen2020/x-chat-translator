@@ -46,11 +46,31 @@
       throw Error('replySendUnknown');
     }
   }
+  function detectCurrentUserPremium(input, fiberLimit = null, fiberPremium = null) {
+    const scope = XCTDom.findComposerScope(input);
+    const progress = scope?.querySelector('[role="progressbar"][aria-valuemax]');
+    if (progress) {
+      const max = Number(progress.getAttribute('aria-valuemax'));
+      if (Number.isFinite(max) && max > 0) {
+        if (max > 280) return true;
+        if (max === 280) return false;
+      }
+    }
+    if (typeof fiberLimit === 'boolean') return fiberLimit;
+    if (typeof fiberPremium === 'boolean') return fiberPremium;
+    const state = window.__INITIAL_STATE__;
+    const uid = state?.session?.user_id;
+    const me = uid ? state?.entities?.users?.entities?.[uid] : null;
+    for (const flag of [me?.is_blue_verified, me?.ext_is_blue_verified, me?.ext?.isBlueVerified?.r?.ok]) {
+      if (typeof flag === 'boolean') return flag;
+    }
+    return null;
+  }
   function context(editorId) {
     if (!/^[a-z0-9-]{1,80}$/.test(editorId || '')) return null;
     const input = document.querySelector(`[data-xct-reply-id="${editorId}"]`);
     if (!input?.isConnected || !XCTDom.matches(input, 'composerInput')) return null;
-    let source, post, kind = 'reply';
+    let source, post, kind = 'reply', fiberLimit = null, fiberPremium = null;
     if (input.tagName === 'TEXTAREA') {
       source = input.value || '';
       const fallback = XCTDom.findStatusContext(input);
@@ -63,6 +83,22 @@
       findContext: for (let depth = 0; fiber && depth < 180; depth++, fiber = fiber.return) {
         for (const p of [fiber.memoizedProps, fiber.alternate?.memoizedProps]) {
         if (!p || typeof p !== 'object') continue;
+        if (fiberLimit === null) {
+          for (const limit of [p.maxLength, p.maxTweetLength, p.characterLimit]) {
+            if (typeof limit === 'number' && Number.isFinite(limit) && limit > 0) {
+              fiberLimit = limit > 280 ? true : limit === 280 ? false : null;
+              if (fiberLimit !== null) break;
+            }
+          }
+        }
+        if (fiberPremium === null) {
+          const viewer = p.currentUser || p.viewer;
+          if (viewer && typeof viewer === 'object') {
+            for (const flag of [viewer.is_blue_verified, viewer.isBlueVerified, viewer.ext_is_blue_verified]) {
+              if (typeof flag === 'boolean') { fiberPremium = flag; break; }
+            }
+          }
+        }
         if (p.editorState?.getCurrentContent) {
           const candidate = p.editorState.getCurrentContent().getPlainText();
           if (typeof input.innerText !== 'string' || normalize(candidate) === normalize(input.innerText)) source = candidate;
@@ -92,7 +128,66 @@
     const button = XCTDom.findComposerSubmit(input);
     if (!button) return null;
     button.dataset.xctReplyButton = editorId;
-    return {input, button, kind, source:normalize(source), postId:post.id_str, language:post.lang || '', postText:post.full_text || ''};
+    const isPremium = detectCurrentUserPremium(input, fiberLimit, fiberPremium);
+    return {input, button, kind, source:normalize(source), postId:post.id_str, language:post.lang || '', postText:post.full_text || '', isPremium};
+  }
+  function fillEditor(input, text, editorId) {
+    input.focus();
+    if (input.tagName === 'TEXTAREA') {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+      if (setter) setter.call(input, text);
+      else input.value = text;
+      try { input.setSelectionRange(text.length, text.length); } catch {}
+      try {
+        input.dispatchEvent(new InputEvent('input', {bubbles: true, inputType: 'insertReplacementText', data: text}));
+      } catch {
+        input.dispatchEvent(new Event('input', {bubbles: true}));
+      }
+      return;
+    }
+    const sel = window.getSelection();
+    if (sel) {
+      const range = document.createRange();
+      range.selectNodeContents(input);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    try {
+      const dt = new DataTransfer();
+      dt.setData('text/plain', text);
+      input.dispatchEvent(new ClipboardEvent('paste', {bubbles: true, cancelable: true, clipboardData: dt}));
+    } catch {}
+    if (context(editorId)?.source !== normalize(text)) {
+      try { document.execCommand('insertText', false, text); } catch {}
+    }
+    if (context(editorId)?.source !== normalize(text)) {
+      input.textContent = text;
+      try {
+        input.dispatchEvent(new InputEvent('input', {bubbles: true, inputType: 'insertText', data: text}));
+      } catch {
+        input.dispatchEvent(new Event('input', {bubbles: true}));
+      }
+    }
+    try {
+      const endSel = window.getSelection();
+      if (endSel) {
+        const range = document.createRange();
+        range.selectNodeContents(input);
+        range.collapse(false);
+        endSel.removeAllRanges();
+        endSel.addRange(range);
+      }
+    } catch {}
+  }
+  function weightedLength(text) {
+    let urls = 0;
+    const rest = String(text || '').replace(/https?:\/\/\S+/g, () => { urls++; return ''; });
+    let count = urls * 23;
+    for (const ch of rest) {
+      const cp = ch.codePointAt(0);
+      count += (cp <= 0x10ff || (cp >= 0x2000 && cp <= 0x200d) || (cp >= 0x2010 && cp <= 0x201f) || (cp >= 0x2032 && cp <= 0x2037)) ? 1 : 2;
+    }
+    return count;
   }
   function reply(id, value) {
     document.dispatchEvent(new CustomEvent(response, {detail:{id, ...value}}));
@@ -100,6 +195,10 @@
   function finish(operation, ok, errorCode, tweetId) {
     if (active !== operation) return;
     clearTimeout(operation.timer);
+    if (!ok && operation.stagedSource != null) {
+      const input = document.querySelector(`[data-xct-reply-id="${operation.editorId}"]`);
+      if (input?.isConnected) fillEditor(input, operation.stagedSource, operation.editorId);
+    }
     if (errorCode === 'replySendUnknown') {
       uncertain.add(operation.signature);
       if (uncertain.size > 50) uncertain.delete(uncertain.values().next().value);
@@ -109,7 +208,7 @@
   }
   const CREATE_ORIGINS = new Set([location.origin, 'https://x.com', 'https://www.x.com', 'https://api.x.com', 'https://twitter.com', 'https://api.twitter.com']);
   function isCreate(url) {
-    try {const parsed = new URL(url, location.href); return CREATE_ORIGINS.has(parsed.origin) && /\/graphql\/[^/]+\/CreateTweet$/.test(parsed.pathname);}
+    try {const parsed = new URL(url, location.href); return CREATE_ORIGINS.has(parsed.origin) && /\/graphql\/[^/]+\/(?:CreateTweet|CreateNoteTweet|createTweetNoteTweetMutation)$/.test(parsed.pathname);}
     catch {return false;}
   }
   function targetMatches(vars, operation) {
@@ -131,15 +230,20 @@
     let data;
     try {data = JSON.parse(body);} catch {throw Error('replySenderChanged');}
     const vars = data?.variables, current = context(operation.editorId);
-    if (!current || current.source !== operation.source || current.postId !== operation.postId || current.kind !== operation.kind ||
-        typeof vars?.tweet_text !== 'string' || normalize(vars.tweet_text) !== operation.source ||
+    const expected = operation.expectedSource ?? operation.source;
+    const wireText = typeof vars?.tweet_text === 'string' ? normalize(vars.tweet_text) : null;
+    if (!current || current.source !== expected || current.postId !== operation.postId || current.kind !== operation.kind ||
+        wireText === null || (wireText !== expected && wireText !== expected.trim()) ||
         !targetMatches(vars, operation)) throw Error('replyDraftChanged');
     vars.tweet_text = operation.translation;
     operation.sent = true;
     return JSON.stringify(data);
   }
   function result(operation, status, data) {
-    const raw = data?.data?.create_tweet?.tweet_results?.result;
+    const raw = data?.data?.create_tweet?.tweet_results?.result ||
+      data?.data?.notetweet_create?.tweet_results?.result ||
+      data?.data?.create_tweet?.tweet_results ||
+      data?.data?.notetweet_create?.tweet_results;
     const tweet = raw?.tweet || raw;
     if (/^\d+$/.test(tweet?.rest_id || '') && (!operation.postId || !tweet.legacy?.in_reply_to_status_id_str ||
         tweet.legacy.in_reply_to_status_id_str === operation.postId)) {
@@ -228,7 +332,16 @@
     const current = context(editorId);
     if (detail.action === 'context') {
       ensureHooks();
-      reply(id, {ok:!!current, context:current && {source:current.source, postId:current.postId, kind:current.kind, language:current.language, postText:current.postText}});
+      reply(id, {ok:!!current, context:current && {source:current.source, postId:current.postId, kind:current.kind, language:current.language, postText:current.postText, isPremium:current.isPremium}});
+      return;
+    }
+    if (detail.action === 'fill') {
+      const input = /^[a-z0-9-]{1,80}$/.test(editorId || '') ? document.querySelector(`[data-xct-reply-id="${editorId}"]`) : null;
+      if (!input?.isConnected || !XCTDom.matches(input, 'composerInput') || typeof detail.translation !== 'string' || !detail.translation.length || detail.translation.length > 15000) {
+        reply(id, {ok:false, errorCode:'replySenderChanged'}); return;
+      }
+      fillEditor(input, detail.translation, editorId);
+      reply(id, {ok:true});
       return;
     }
     if (detail.action !== 'send') return;
@@ -242,7 +355,12 @@
     }
     const signature = sourceKey(current.kind === 'quote' ? 'https://x.com/i/status/' + current.postId : current.postId, current.source);
     if (uncertain.has(signature)) {reply(id, {ok:false, errorCode:'replySendUnknown'}); return;}
-    const operation = active = {id, editorId, source:current.source, postId:current.postId, kind:current.kind, translation:detail.translation, signature};
+    const operation = active = {id, editorId, source:current.source, expectedSource:current.source, postId:current.postId, kind:current.kind, translation:detail.translation, signature};
+    if (current.input.tagName === 'TEXTAREA' && weightedLength(detail.translation) > 280 && weightedLength(current.source) <= 280) {
+      operation.stagedSource = current.source;
+      operation.expectedSource = normalize(detail.translation);
+      fillEditor(current.input, detail.translation, editorId);
+    }
     operation.timer = setTimeout(() => finish(operation, false, operation.sent ? 'replySendUnknown' : 'replySenderChanged'), 30000);
     try {current.button.click();} catch {finish(operation, false, operation.sent ? 'replySendUnknown' : 'replySenderChanged');}
   });

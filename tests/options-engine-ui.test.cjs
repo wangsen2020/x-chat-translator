@@ -245,5 +245,148 @@ const vm = require('node:vm');
   }, 'https://x.com/i/chat');
   assert.deepEqual(JSON.parse(JSON.stringify(singleRes)), { ok: true, value: '你好' });
 
+  // 6. 验证 options.js 权限缓存与用户手势保护（已授权不调用 permissions.request；#save 在 storage.set 前授权；#trial 不抛未捕获异常）
+  function makeOptionsHarness({ granted = ['http://127.0.0.1/*'], isActive = false, throwOnRequest = false } = {}) {
+    const classList = () => ({ _set: new Set(), toggle(c, v) { if (v === undefined) { if (this._set.has(c)) this._set.delete(c); else this._set.add(c); } else if (v) this._set.add(c); else this._set.delete(c); } });
+    function makeEl(id, extra = {}) {
+      const listeners = new Map();
+      const children = [];
+      const attrs = {};
+      const node = {
+        id, value: '', checked: false, disabled: false, hidden: false, textContent: '', inert: false,
+        dataset: {}, options: [], selectedOptions: [], children, classList: classList(),
+        setAttribute(k, v) { attrs[k] = String(v); },
+        addEventListener(type, fn) { if (!listeners.has(type)) listeners.set(type, []); listeners.get(type).push(fn); },
+        replaceChildren(...args) { children.length = 0; children.push(...args); if (id === 'provider' || id === 'session' || id === 'language' || id.startsWith('engine')) { node.options = args; if (args[0] && !node.value) node.value = args[0].value ?? ''; } },
+        add(opt) { node.options.push(opt); if (opt.selected) node.value = opt.value; },
+        append(...args) { children.push(...args); },
+        querySelector: () => makeEl(id + '-child'),
+        ...extra,
+      };
+      return node;
+    }
+    const ids = new Map();
+    const getEl = id => { if (!ids.has(id)) ids.set(id, makeEl(id)); return ids.get(id); };
+    for (const selId of ['engine', 'engine-article', 'engine-reply', 'engine-chat-incoming', 'engine-chat-outgoing']) {
+      const sel = getEl(selId);
+      sel.options = ['google', 'gemini', 'ollama', 'relay'].map(v => ({ value: v, disabled: false }));
+      sel.value = 'google';
+    }
+    getEl('ollama-address').value = 'http://127.0.0.1:11434';
+    getEl('ollama-model').value = 'qwen3:8b-local';
+    getEl('gemini-model').options = [{ value: 'gemini-flash-lite-latest' }];
+    getEl('gemini-model').value = 'gemini-flash-lite-latest';
+    const radios = {
+      '[name=mode][value=both]': makeEl('m-both'),
+      '[name=mode][value=replace]': makeEl('m-replace'),
+      '[value=replace]': makeEl('m-replace'),
+      '[name=theme][value=auto]': makeEl('t-auto'),
+      '[name=theme][value=light]': makeEl('t-light'),
+      '[name=theme][value=dark]': makeEl('t-dark'),
+      '[data-provider="google"] .badge': makeEl('g-badge'),
+      'main': makeEl('main', { inert: true }),
+    };
+    const providerPanes = ['google', 'gemini', 'ollama', 'relay'].map(p => makeEl('pane-' + p, { dataset: { provider: p } }));
+    const providerBtns = ['google', 'gemini', 'ollama', 'relay'].map(p => makeEl('pbtn-' + p, { dataset: { provider: p } }));
+    let reqCalls = 0;
+    let storageSetCalls = 0;
+    let storageSetAtFirstReq = null;
+    const grantedSet = new Set(granted);
+    const zhCatalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '_locales', 'zh_CN', 'messages.json'), 'utf8'));
+    const optCtx = {
+      URL, Map, Set, Promise, Error, Array, JSON, Object, Boolean, String, Number,
+      setTimeout, clearTimeout,
+      crypto: { randomUUID: () => 'job-1' },
+      Option: function (text, value, _d, selected) { return { textContent: text, value, selected }; },
+      Event: function () {},
+      matchMedia: () => ({ matches: false }),
+      navigator: { userActivation: { get isActive() { return isActive; } } },
+      document: {
+        title: '',
+        documentElement: { lang: 'zh-CN', dir: 'ltr', dataset: {} },
+        createElement: tag => makeEl(tag),
+        getElementById: getEl,
+        querySelector: s => radios[s] || makeEl(s),
+        querySelectorAll: s => s === '.provider-item' ? providerBtns : s === '.provider-pane' ? providerPanes : s === '[name=mode]' ? [radios['[name=mode][value=both]'], radios['[name=mode][value=replace]']] : s === '[name=theme]' ? [radios['[name=theme][value=auto]']] : [],
+        addEventListener: () => {},
+      },
+      window: { addEventListener: () => {} },
+      XCTI18n: { t: k => zhCatalog[k]?.message || k, localize: () => {}, languages: [['en', 'English'], ['zh-CN', '简体中文']], readingLanguage: 'zh-CN', language: 'zh-CN' },
+      XCTRelay: {
+        origin: a => new URL(a).origin,
+        message: async (type) => {
+          if (type === 'XCT_RELAY_READ') return { scenes: { post: { kind: 'ollama' } }, ollama: { address: 'http://127.0.0.1:11434', model: 'qwen3:8b-local' } };
+          if (type === 'XCT_OLLAMA_TEST') return { ok: true };
+          if (type === 'XCT_OLLAMA_BATCH') return [{ id: 'field', translation: '译1' }, { id: 'studio', translation: '译2' }];
+          if (type === 'XCT_RELAY_SAVE') return { ok: true };
+          return {};
+        },
+      },
+      chrome: {
+        i18n: { getMessage: () => 'ltr' },
+        storage: {
+          local: {
+            get: async () => ({ postsEnabled: true, incomingLanguage: 'zh-CN', enabledProviders: { ollama: true, google: true } }),
+            set: async () => { storageSetCalls++; },
+          },
+          onChanged: { addListener: () => {} },
+        },
+        runtime: { sendMessage: async () => ({ ok: true, text: 'ok' }) },
+        tabs: { create: async () => {} },
+        permissions: {
+          getAll: async () => ({ origins: [...grantedSet], permissions: [] }),
+          contains: async req => (req.origins || []).every(o => grantedSet.has(o)),
+          request: async req => {
+            reqCalls++;
+            if (storageSetAtFirstReq === null) storageSetAtFirstReq = storageSetCalls;
+            if (throwOnRequest) throw Error('This function must be called during a user gesture');
+            (req.origins || []).forEach(o => grantedSet.add(o));
+            return true;
+          },
+          onAdded: { addListener: () => {} },
+          onRemoved: { addListener: () => {} },
+        },
+      },
+    };
+    optCtx.globalThis = optCtx;
+    vm.createContext(optCtx);
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'options.js'), 'utf8'), optCtx);
+    return { optCtx, getEl, providerBtns, stats: () => ({ reqCalls, storageSetCalls, storageSetAtFirstReq }) };
+  }
+
+  // Case A: 已授权 http://127.0.0.1/* 且 isActive === false 时，点击 #trial / #ollama-test / #save 零次调用 permissions.request
+  {
+    const h = makeOptionsHarness({ granted: ['http://127.0.0.1/*'], isActive: false });
+    await new Promise(r => setTimeout(r, 20));
+    h.providerBtns[2].onclick(); // select ollama
+    await h.getEl('ollama-test').onclick();
+    assert.equal(h.getEl('feedback').textContent, 'Ollama 翻译正常，思考已关闭。');
+    await h.getEl('trial').onclick();
+    assert.equal(h.getEl('feedback').textContent, '2 条译文已回填。');
+    await h.getEl('save').onclick();
+    assert.equal(h.getEl('feedback').textContent, '已保存，已打开的页面自动生效');
+    assert.equal(h.stats().reqCalls, 0, 'Already-granted origin must trigger 0 chrome.permissions.request calls');
+  }
+
+  // Case B: 未授权权限时点击 #save，chrome.permissions.request 必须在 storage.local.set 之前执行
+  {
+    const h = makeOptionsHarness({ granted: [], isActive: true });
+    await new Promise(r => setTimeout(r, 20));
+    h.providerBtns[2].onclick();
+    await h.getEl('save').onclick();
+    assert.equal(h.stats().reqCalls, 1);
+    assert.equal(h.stats().storageSetAtFirstReq, 0, 'permissions.request must execute before storage.local.set');
+    assert.equal(h.stats().storageSetCalls, 1);
+  }
+
+  // Case C: 未授权且 permissions.request 抛出用户手势异常时，#trial 正常收敛并在 #feedback 显示本地化提示
+  {
+    const h = makeOptionsHarness({ granted: [], isActive: true, throwOnRequest: true });
+    await new Promise(r => setTimeout(r, 20));
+    h.providerBtns[2].onclick();
+    await h.getEl('trial').onclick();
+    assert.equal(h.getEl('feedback').textContent, '请允许扩展访问本机 Ollama 地址（127.0.0.1 或 localhost）。');
+  }
+
   console.log('✔ All options engine & UI specification checks passed.');
 })().catch(err => { console.error(err); process.exitCode = 1; });

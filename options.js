@@ -7,10 +7,16 @@ const samples = [
 let revision = 0, dirty = false, trial, busy = false, results = null;
 let activeProvider = 'google';
 
+const providerFallbackKey = () => (
+  activeProvider === 'ollama' ? 'ollamaFailed'
+  : activeProvider === 'gemini' ? 'geminiFailed'
+  : activeProvider === 'google' ? 'translationFailed'
+  : 'relayOffline'
+);
 function notify(key, error = false, targetId = 'feedback') {
   const node = el(targetId);
   if (!node) return;
-  node.textContent = key ? t(key) || t('relayOffline') : '';
+  node.textContent = key ? t(key) || t(providerFallbackKey()) : '';
   node.classList.toggle('error', error);
 }
 function switchTab(tab) {
@@ -95,22 +101,79 @@ function ollamaDraft() { return {address:el('ollama-address').value,model:el('ol
 function geminiDraft() {
   return { apiKey: el('gemini-key').value, model: el('gemini-model').value || 'gemini-flash-lite-latest' };
 }
-function geminiPermission() {
-  return chrome.permissions.request({ origins: ['https://generativelanguage.googleapis.com/*'] });
+const GEMINI_ORIGIN = 'https://generativelanguage.googleapis.com/*';
+const grantedOrigins = new Set();
+const grantedPermissions = new Set();
+function syncGranted(item, granted) {
+  for (const origin of item?.origins || []) {
+    if (granted) grantedOrigins.add(origin);
+    else grantedOrigins.delete(origin);
+  }
+  for (const perm of item?.permissions || []) {
+    if (granted) grantedPermissions.add(perm);
+    else grantedPermissions.delete(perm);
+  }
 }
-function permission(address) {
-  const host = new URL(XCTRelay.origin(address)).hostname;
-  return chrome.permissions.request({origins:['http://' + host + '/*']});
+async function refreshGrantedPermissions() {
+  try {
+    const all = await chrome.permissions?.getAll?.();
+    if (all) syncGranted(all, true);
+  } catch {}
 }
-function hasPermission(address) {
-  const host = new URL(XCTRelay.origin(address)).hostname;
-  return chrome.permissions.contains({origins:['http://' + host + '/*']});
+chrome.permissions?.onAdded?.addListener?.(added => syncGranted(added, true));
+chrome.permissions?.onRemoved?.addListener?.(removed => syncGranted(removed, false));
+
+function localOriginPattern(address, errorKey = 'relayAddressError') {
+  try {
+    const host = new URL(XCTRelay.origin(address)).hostname;
+    return `http://${host}/*`;
+  } catch {
+    throw Error(errorKey);
+  }
 }
-function nativePermission() {
-  return chrome.permissions?.request ? chrome.permissions.request({ permissions: ['nativeMessaging'] }) : true;
+async function requestAccess({ origins = [], permissions = [] } = {}, deniedKey = 'relayForbidden') {
+  const missingOrigins = [...new Set(origins.filter(Boolean))].filter(o => !grantedOrigins.has(o));
+  const missingPerms = [...new Set(permissions.filter(Boolean))].filter(p => !grantedPermissions.has(p));
+  if (!missingOrigins.length && !missingPerms.length) return true;
+  if (!chrome.permissions?.request) return true;
+  const req = {};
+  if (missingOrigins.length) req.origins = missingOrigins;
+  if (missingPerms.length) req.permissions = missingPerms;
+  if (globalThis.navigator?.userActivation && !navigator.userActivation.isActive) {
+    const already = await chrome.permissions.contains?.(req).catch(() => false);
+    if (already) { syncGranted(req, true); return true; }
+    throw Error(deniedKey);
+  }
+  try {
+    const allowed = await chrome.permissions.request(req);
+    if (allowed) {
+      syncGranted(req, true);
+      return true;
+    }
+    throw Error(deniedKey);
+  } catch (err) {
+    if (err?.message === deniedKey) throw err;
+    const already = await chrome.permissions.contains?.(req).catch(() => false);
+    if (already) {
+      syncGranted(req, true);
+      return true;
+    }
+    throw Error(deniedKey);
+  }
 }
-function hasNativePermission() {
-  return chrome.permissions?.contains ? chrome.permissions.contains({ permissions: ['nativeMessaging'] }) : true;
+async function hasPermission(address) {
+  const pattern = localOriginPattern(address);
+  if (grantedOrigins.has(pattern)) return true;
+  const ok = await chrome.permissions?.contains?.({ origins: [pattern] }).catch(() => false);
+  if (ok) syncGranted({ origins: [pattern] }, true);
+  return Boolean(ok);
+}
+async function hasNativePermission() {
+  if (grantedPermissions.has('nativeMessaging')) return true;
+  if (!chrome.permissions?.contains) return true;
+  const ok = await chrome.permissions.contains({ permissions: ['nativeMessaging'] }).catch(() => false);
+  if (ok) syncGranted({ permissions: ['nativeMessaging'] }, true);
+  return Boolean(ok);
 }
 function showGuide(kind) {
   const dialog = el('relay-guide');
@@ -174,8 +237,8 @@ for (const id of ['google-enabled', 'gemini-enabled', 'relay-enabled', 'ollama-e
 el('relay-auto').onclick = async () => {
   selectProvider('relay');
   el('relay-enabled').checked = true;
-  el('relay-enabled').onchange();
-  await connectRelay(false);
+  const saveToggle = el('relay-enabled').onchange();
+  await Promise.all([connectRelay(false), saveToggle]);
 };
 
 for (const id of ['engine', 'engine-article', 'engine-reply', 'engine-chat-incoming', 'engine-chat-outgoing']) {
@@ -188,9 +251,10 @@ el('session').onchange = () => editBinding();
 for (const id of ['ollama-address','ollama-model']) el(id).addEventListener('input',()=>editBinding());
 el('ollama-test').onclick = async () => {
   const button = el('ollama-test'), ticket = revision;
-  button.disabled = true; notify('translating');
+  button.disabled = true;
   try {
-    if (!await permission(ollamaDraft().address)) throw Error('relayForbidden');
+    await requestAccess({ origins: [localOriginPattern(ollamaDraft().address, 'ollamaConfigError')] }, 'ollamaPermissionDenied');
+    notify('translating');
     await XCTRelay.message('XCT_OLLAMA_TEST',{draft:ollamaDraft()});
     if (ticket === revision) notify('ollamaConnected');
   } catch(e) { if (ticket === revision) notify(e.message,true); }
@@ -207,7 +271,7 @@ async function loadProviders(preferredId, silent = false) {
   }
   try {
     if (!silent) {
-      if (!await permission(config.address)) throw Error('relayForbidden');
+      await requestAccess({ origins: [localOriginPattern(config.address)] }, 'relayForbidden');
       notify('detecting');
     }
     const list = await XCTRelay.message('XCT_RELAY_PROVIDERS', { draft: config });
@@ -235,7 +299,8 @@ async function loadSessions(silent = false) {
   button.disabled = true;
   if (!silent) notify('detecting');
   try {
-    if (!await permission(config.address)) throw Error('relayForbidden');
+    const allowed = silent ? await hasPermission(config.address) : await requestAccess({ origins: [localOriginPattern(config.address)] }, 'relayForbidden');
+    if (!allowed) throw Error('relayForbidden');
     const sessions = await XCTRelay.message('XCT_RELAY_LIST', { draft: config });
     if (revision !== ticket) return;
     emptyList();
@@ -273,8 +338,18 @@ for (const id of ['address', 'token']) {
 }
 
 async function connectRelay(silent = false) {
-  if (!silent) notify('detecting');
-  const nativeAllowed = silent ? await hasNativePermission().catch(() => false) : await nativePermission().catch(() => false);
+  if (!silent) {
+    let initialOrigin = 'http://127.0.0.1/*';
+    try { initialOrigin = localOriginPattern(el('address').value); } catch {}
+    try {
+      await requestAccess({ permissions: ['nativeMessaging'], origins: [initialOrigin] }, 'relayForbidden');
+    } catch (e) {
+      notify(e.message, true);
+      return false;
+    }
+    notify('detecting');
+  }
+  const nativeAllowed = await hasNativePermission().catch(() => false);
   if (!nativeAllowed && !silent) {
     notify('relayForbidden', true);
     return false;
@@ -309,7 +384,10 @@ async function connectRelay(silent = false) {
     return false;
   }
   try {
-    const allowed = silent ? await hasPermission(el('address').value) : await permission(el('address').value);
+    let allowed = await hasPermission(el('address').value);
+    if (!allowed && !silent) {
+      allowed = await requestAccess({ origins: [localOriginPattern(el('address').value)] }, 'relayForbidden');
+    }
     if (!allowed) {
       if (!silent) notify('relayForbidden', true);
       return false;
@@ -329,10 +407,10 @@ el('gemini-get-key').onclick = () => { chrome.tabs.create({ url: 'https://aistud
 el('gemini-test').onclick = async () => {
   const btn = el('gemini-test');
   btn.disabled = true;
-  notify('detecting');
   try {
     if (!geminiDraft().apiKey.trim()) throw Error('geminiConfigError');
-    if (!await geminiPermission()) throw Error('geminiPermissionDenied');
+    await requestAccess({ origins: [GEMINI_ORIGIN] }, 'geminiPermissionDenied');
+    notify('detecting');
     await XCTRelay.message('XCT_GEMINI_TEST', { draft: geminiDraft() });
     serviceView();
     notify('geminiConnected');
@@ -352,11 +430,27 @@ async function saveAll(targetId = 'feedback') {
   el('save-scenes').disabled = true;
   try {
     const scenes = sceneEngines();
-    if (Object.values(scenes).includes('relay') && !draft().sessionId) throw Error('pickSession');
-    if (Object.values(scenes).includes('gemini')) {
-      if (!geminiDraft().apiKey.trim()) throw Error('geminiConfigError');
-      if (!await geminiPermission()) throw Error('geminiPermissionDenied');
+    const kinds = new Set(Object.values(scenes));
+    if (kinds.has('relay') && !draft().sessionId) throw Error('pickSession');
+    if (kinds.has('gemini') && !geminiDraft().apiKey.trim()) throw Error('geminiConfigError');
+
+    const originsNeeded = [];
+    let deniedKey = 'relayForbidden';
+    if (kinds.has('gemini')) {
+      originsNeeded.push(GEMINI_ORIGIN);
+      deniedKey = 'geminiPermissionDenied';
     }
+    if (kinds.has('ollama') || activeProvider === 'ollama') {
+      originsNeeded.push(localOriginPattern(ollamaDraft().address, 'ollamaConfigError'));
+      if (activeProvider === 'ollama' || !kinds.has('gemini')) deniedKey = 'ollamaPermissionDenied';
+    }
+    if (kinds.has('relay') || activeProvider === 'relay') {
+      originsNeeded.push(localOriginPattern(draft().address, 'relayAddressError'));
+    }
+    if (originsNeeded.length) {
+      await requestAccess({ origins: originsNeeded }, deniedKey);
+    }
+
     await chrome.storage.local.set({
       enabledProviders: {
         ollama: el('ollama-enabled').checked,
@@ -365,9 +459,6 @@ async function saveAll(targetId = 'feedback') {
         relay: el('relay-enabled').checked,
       },
     });
-    if (Object.values(scenes).includes('ollama') || activeProvider === 'ollama') {
-      if (!await permission(ollamaDraft().address)) throw Error('relayForbidden');
-    }
     await XCTRelay.message('XCT_RELAY_SAVE', { scenes, draft: draft(), gemini: geminiDraft(), ollama: ollamaDraft() });
     if (ticket === revision) {
       dirty = false;
@@ -388,16 +479,21 @@ el('save-scenes').onclick = () => saveAll('scenes-feedback');
 el('trial').onclick = async () => {
   const ticket = revision;
   const kind = activeProvider;
-  if (kind === 'relay' && !draft().sessionId) { notify('pickSession', true); return; }
-  if (kind === 'gemini') {
-    if (!geminiDraft().apiKey.trim()) { notify('geminiConfigError', true); return; }
-    if (!await geminiPermission()) { notify('geminiPermissionDenied', true); return; }
-  }
-  if (kind === 'ollama' && !await permission(ollamaDraft().address)) { notify('relayForbidden',true); return; }
-  const job = trial || { id: crypto.randomUUID() };
-  trial = job; busy = true; results = null; draw(); notify('translating');
-  const slow = setTimeout(() => { if (ticket === revision) notify('slowTranslation'); }, 7000);
+  let slow;
+  let job;
   try {
+    if (kind === 'relay') {
+      if (!draft().sessionId) throw Error('pickSession');
+      await requestAccess({ origins: [localOriginPattern(draft().address, 'relayAddressError')] }, 'relayForbidden');
+    } else if (kind === 'gemini') {
+      if (!geminiDraft().apiKey.trim()) throw Error('geminiConfigError');
+      await requestAccess({ origins: [GEMINI_ORIGIN] }, 'geminiPermissionDenied');
+    } else if (kind === 'ollama') {
+      await requestAccess({ origins: [localOriginPattern(ollamaDraft().address, 'ollamaConfigError')] }, 'ollamaPermissionDenied');
+    }
+    job = trial || { id: crypto.randomUUID() };
+    trial = job; busy = true; results = null; draw(); notify('translating');
+    slow = setTimeout(() => { if (ticket === revision) notify('slowTranslation'); }, 7000);
     const items = samples.map(({ id, text }) => ({ id, text }));
     let reply;
     if (kind === 'google') {
@@ -420,10 +516,12 @@ el('trial').onclick = async () => {
     notify(results.size === items.length ? 'trialDone' : 'relayInvalid', results.size !== items.length);
   } catch (e) {
     if (ticket === revision) {
-      job.receipt = e.receipt;
-      job.unknown = Boolean(e.receipt);
-      trial = job.unknown ? job : null;
-      notify(e.message, true);
+      if (job) {
+        job.receipt = e?.receipt;
+        job.unknown = Boolean(e?.receipt);
+        trial = job.unknown ? job : null;
+      }
+      notify(e?.message, true);
     }
   } finally {
     clearTimeout(slow);
@@ -461,7 +559,7 @@ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.return
   localize();document.title=t('optsTitle')+' · XTrans';document.documentElement.lang=XCTI18n.language;
   document.documentElement.dir=chrome.i18n.getMessage('@@bidi_dir')||'ltr';
   el('language').replaceChildren(...languages.map(([code,label])=>new Option(label,code)));emptyList();
-  const [prefs,config]=await Promise.all([chrome.storage.local.get(['postsEnabled','incomingLanguage','postDisplayMode','optionsTheme','skipNativeLanguage','enabledProviders']),XCTRelay.message('XCT_RELAY_READ')]);
+  const [prefs,config]=await Promise.all([chrome.storage.local.get(['postsEnabled','incomingLanguage','postDisplayMode','optionsTheme','skipNativeLanguage','enabledProviders']),XCTRelay.message('XCT_RELAY_READ'),refreshGrantedPermissions()]);
   readPrefs(prefs);
   const scenes = config.scenes || {};
   el('engine').value = scenes.post?.kind || config.state?.kind || 'google';
