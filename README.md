@@ -39,13 +39,14 @@ Quick toggles and language selectors with `?` hover tooltips in the toolbar popu
 - **Quote-post comments**: Translation previews and optional send interception also work in the quote-post dialog, keeping your original draft and quote attachment intact.
 
 - **5-Scene Independent Engine Routing**: Choose different engines for **Posts**, **Articles**, **Replies**, **Chat Incoming**, and **Chat Outgoing** (plus a quick engine switcher directly inside the X.com reply preview).
-- **3 Translation Engines**:
+- **4 Translation Engines**:
   - **Google Translate**: Free cloud translation, zero setup, enabled by default.
+  - **Ollama**: Use a separately installed localhost model with thinking disabled.
   - **Gemini API (BYOK)**: Bring your own Google AI Studio key, test connectivity in one click, choose models (default `gemini-flash-lite-latest`), and reuse persistent IndexedDB batch caching.
   - **AgentRelay**: Connect local AI clients (`Codex`, `Antigravity`, `Grok`, etc.) via Chrome Native Messaging (`com.goodexts.agentrelay`) with one-click detection and token exchange.
 - **Smart Reply Translation & Draft Protection**:
   - Keeps your original text in the X.com reply editor and previews the translation below.
-  - **Follow post** mode prioritizes Chrome's built-in offline `LanguageDetector` API (with `chrome.i18n.detectLanguage` fallback) and supports all ISO language codes (e.g. Vietnamese, Thai, Japanese, English).
+  - **Follow post** mode prioritizes Chrome's built-in offline `LanguageDetector` API (with `chrome.i18n.detectLanguage` fallback) and resolves Google Translate language codes, including Vietnamese, Bengali and Cantonese.
   - **900 ms debounce**, single-flight AI serialization (`aiBusy`), latest-draft coalescing, and memory + IndexedDB caching minimize token consumption during fast typing and Chinese/Japanese IME input.
 - **Appearance & Localization**: Light, Dark, and Default themes; 5 UI languages (`en`, `zh_CN`, `es_419`, `ja`, `ko`).
 

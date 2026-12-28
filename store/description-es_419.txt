@@ -14,4 +14,8 @@ Privacidad y límites: el texto se envía al servicio de traducción seleccionad
 
 Los artículos se traducen por bloques visibles, solo en su vista de detalle. Los bloques fuera de pantalla no se recopilan por adelantado. La categoría Artículo usa una caché local limitada: texto, idioma y motor coincidentes reutilizan resultados al volver o reabrir. Puede usar su propio motor; los ajustes anteriores heredan el de publicaciones.
 
+Google Translate ofrece 249 opciones de idioma, incluidos bengalí, hindi, urdu, cantonés y chino tradicional. Usa la misma lista completa para publicaciones, respuestas y mensajes directos entrantes y salientes.
+
+Lee y traduce publicaciones largas por párrafos, conservando enlaces y emojis. Copia la traducción de una respuesta o insértala en el editor antes de enviarla. También puedes elegir un modelo local de Ollama instalado por separado.
+
 https://goodexts.com/x-chat-translator

@@ -37,8 +37,9 @@
 ## 核心特性
 
 - **五场景引擎拆分**：帖子、文章、评论、私信收到、私信发送均可独立指定翻译引擎；评论浮窗头部还支持**快速切换引擎并立即重译**。
-- **三大翻译引擎**：
+- **四大翻译引擎**：
   - **Google Translate**：免费云端直连，免配置默认启用。
+  - **Ollama**：连接单独安装的本机模型，关闭思考模式。
   - **Gemini API (BYOK)**：本地存储个人 Key，支持一键跳转 Google AI Studio 获取、连通性测试、模型切换（默认 `gemini-flash-lite-latest`）与 IndexedDB 持久缓存。
   - **AgentRelay**：通过 Chrome Native Messaging（`com.goodexts.agentrelay`）一键检测本机安装状态并交换访问令牌，直连本地 AI 会话翻译。
 - **评论防抖、单飞与离线语种识别**：

@@ -11,7 +11,7 @@ Extensión Chrome MV3 para **X (Twitter)** que mantiene tu texto original intact
 ## Capturas de pantalla
 
 ### Configuración en dos columnas y asignación por escenario
-Configura **Google Translate**, **Gemini API (BYOK)** y **AgentRelay** de forma independiente, realiza pruebas en vivo y asigna un motor distinto a Publicaciones, Artículos, Respuestas, Chat entrante y Chat saliente.
+Configura **Google Translate**, **Gemini API (BYOK)**; **Ollama** (modelo local instalado por separado) y **AgentRelay** de forma independiente, realiza pruebas en vivo y asigna un motor distinto a Publicaciones, Artículos, Respuestas, Chat entrante y Chat saliente.
 
 | Motores de traducción | Asignación por escenario |
 | :---: | :---: |
@@ -29,7 +29,7 @@ Popup con pestañas Básico / Avanzado e iconos `?` informativos, junto con tarj
 ## Características principales
 
 - **5 escenarios independientes**: elige distintos motores para Publicaciones, Artículos, Respuestas, Chat entrante y Chat saliente, y cambia de motor al instante desde la cabecera de vista previa de respuesta.
-- **3 motores disponibles**: **Google Translate** (gratuito, sin configuración), **Gemini API (BYOK)** (clave local, prueba de conexión, caché persistente en IndexedDB) y **AgentRelay** (detección e intercambio de token en un clic mediante Native Messaging `com.goodexts.agentrelay`).
+- **4 motores disponibles**: **Google Translate** (gratuito, sin configuración), **Gemini API (BYOK)** (clave local, prueba de conexión, caché persistente en IndexedDB); **Ollama** (modelo local instalado por separado) y **AgentRelay** (detección e intercambio de token en un clic mediante Native Messaging `com.goodexts.agentrelay`).
 - **Protección de escritura rápida e IME**: rebote de `900 ms`, cola de vuelo único (envía solo el último borrador al completarse la petición en curso), caché en memoria + IndexedDB y detección sin conexión con `LanguageDetector` (respaldo con `chrome.i18n.detectLanguage`).
 
 ## Privacidad y empaquetado
