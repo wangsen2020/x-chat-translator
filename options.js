@@ -95,6 +95,7 @@ function sceneEngines() {
     reply: el('engine-reply').value,
     chatIncoming: el('engine-chat-incoming').value,
     chatOutgoing: el('engine-chat-outgoing').value,
+    image: el('engine-image').value,
   };
 }
 function ollamaDraft() { return {address:el('ollama-address').value,model:el('ollama-model').value}; }
@@ -205,7 +206,7 @@ function serviceView() {
   el('ollama-badge').textContent = t(ollamaOn ? 'statusEnabled' : 'statusUnconfigured');
   el('ollama-badge').classList.toggle('ready',ollamaOn);
   const states = { google: googleOn, gemini: geminiOn, relay: relayOn, ollama: ollamaOn };
-  for (const id of ['engine', 'engine-article', 'engine-reply', 'engine-chat-incoming', 'engine-chat-outgoing']) {
+  for (const id of ['engine', 'engine-article', 'engine-reply', 'engine-chat-incoming', 'engine-chat-outgoing', 'engine-image']) {
     for (const opt of el(id).options) {
       opt.disabled = !states[opt.value] && el(id).value !== opt.value;
     }
@@ -241,7 +242,7 @@ el('relay-auto').onclick = async () => {
   await Promise.all([connectRelay(false), saveToggle]);
 };
 
-for (const id of ['engine', 'engine-article', 'engine-reply', 'engine-chat-incoming', 'engine-chat-outgoing']) {
+for (const id of ['engine', 'engine-article', 'engine-reply', 'engine-chat-incoming', 'engine-chat-outgoing', 'engine-image']) {
   el(id).onchange = () => {
     editBinding('scenes-feedback');
     serviceView();
@@ -559,6 +560,7 @@ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.return
   localize();document.title=t('optsTitle')+' · XTrans';document.documentElement.lang=XCTI18n.uiLanguage;
   document.documentElement.dir=XCTI18n.uiDirection;
   el('language').replaceChildren(...languages.map(([code,label])=>new Option(label,code)));emptyList();
+  globalThis.XCTLanguageSelect?.enhance(el('language'));
   const [prefs,config]=await Promise.all([chrome.storage.local.get(['postsEnabled','incomingLanguage','postDisplayMode','optionsTheme','skipNativeLanguage','enabledProviders']),XCTRelay.message('XCT_RELAY_READ'),refreshGrantedPermissions()]);
   readPrefs(prefs);
   const scenes = config.scenes || {};
@@ -567,6 +569,7 @@ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.return
   el('engine-reply').value = scenes.reply?.kind || el('engine').value;
   el('engine-chat-incoming').value = scenes.chatIncoming?.kind || 'google';
   el('engine-chat-outgoing').value = scenes.chatOutgoing?.kind || 'google';
+  el('engine-image').value = scenes.image?.kind || 'google';
 
   const used = new Set(Object.values(sceneEngines()));
   const ep = prefs.enabledProviders || {};

@@ -151,7 +151,7 @@
     "message": "게시물 및 아티클 번역"
   },
   "readingLanguage": {
-    "message": "내 언어 (게시물 및 받은 메시지)"
+    "message": "게시물 번역"
   },
   "postsHint": {
     "message": "화면에 보이는 게시물과 답글을 번역합니다. 아티클은 상세 화면의 본문 블록별로 번역하고 캐시를 재사용합니다."
@@ -349,7 +349,7 @@
     "message": "답글이나 인용 댓글 원문을 유지하고 아래에서 번역을 확인하세요. 전송 가로채기를 켜면 번역문을 전송합니다."
   },
   "replyTargetSetting": {
-    "message": "답글 및 인용 댓글 대상 언어"
+    "message": "답글 언어"
   },
   "replyChooseLanguage": {
     "message": "게시물 언어를 확인할 수 없습니다. 번역 언어를 선택하세요."
@@ -1318,6 +1318,71 @@
         "content": "$2"
       }
     }
+  },
+  "searchLanguage": {
+    "message": "언어 검색…"
+  },
+  "noMatchingLanguage": {
+    "message": "일치하는 언어가 없습니다"
+  },
+  "imageToggle": {
+    "message": "이미지 번역"
+  },
+  "imageEngineLabel": {
+    "message": "이미지 번역"
+  },
+  "imageSceneHint": {
+    "message": "마우스를 올리면 로컬 OCR로 인식하여 원본 위에 번역"
+  },
+  "imgTranslateBtn": {
+    "message": "이미지 번역"
+  },
+  "imgTranslating": {
+    "message": "번역 중…"
+  },
+  "imgCompareTitle": {
+    "message": "$OCR$ · $ENGINE$",
+    "placeholders": {
+      "ocr": {
+        "content": "$1"
+      },
+      "engine": {
+        "content": "$2"
+      }
+    }
+  },
+  "imgToggleOriginal": {
+    "message": "원본"
+  },
+  "imgCopy": {
+    "message": "복사"
+  },
+  "imgCopied": {
+    "message": "복사됨"
+  },
+  "imgDownload": {
+    "message": "저장"
+  },
+  "imgZoomIn": {
+    "message": "확대"
+  },
+  "imgZoomOut": {
+    "message": "축소"
+  },
+  "imgZoomReset": {
+    "message": "확대/축소 초기화"
+  },
+  "imgFullscreen": {
+    "message": "전체 화면"
+  },
+  "imgClose": {
+    "message": "닫기"
+  },
+  "imgNoText": {
+    "message": "이미지에서 선명한 텍스트를 감지하지 못했습니다."
+  },
+  "imgFailed": {
+    "message": "이미지 번역에 실패했습니다. 다시 시도하세요."
   },
   "uiLocale": {
     "message": "ko"

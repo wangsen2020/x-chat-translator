@@ -153,7 +153,7 @@
     "message": "Translate posts & articles"
   },
   "readingLanguage": {
-    "message": "My language (posts and incoming messages)"
+    "message": "Post language"
   },
   "postsHint": {
     "message": "Visible posts and replies. Article details translate by visible block, with cached results."
@@ -351,7 +351,7 @@
     "message": "Keep your reply or quote comment in the original editor and preview its translation below. Optional interception sends the translation."
   },
   "replyTargetSetting": {
-    "message": "Reply & quote target language"
+    "message": "Reply language"
   },
   "replyChooseLanguage": {
     "message": "Post language is uncertain. Choose a target language."
@@ -1265,6 +1265,71 @@
   "lang_zu": {
     "message": "Zulu"
   },
+  "searchLanguage": {
+    "message": "Search language…"
+  },
+  "noMatchingLanguage": {
+    "message": "No matching language"
+  },
+  "imageToggle": {
+    "message": "Translate images"
+  },
+  "imageEngineLabel": {
+    "message": "Image translation"
+  },
+  "imageSceneHint": {
+    "message": "Local OCR on hover and in-place text rendering"
+  },
+  "imgTranslateBtn": {
+    "message": "Translate image"
+  },
+  "imgTranslating": {
+    "message": "Translating…"
+  },
+  "imgCompareTitle": {
+    "message": "$OCR$ · $ENGINE$",
+    "placeholders": {
+      "ocr": {
+        "content": "$1"
+      },
+      "engine": {
+        "content": "$2"
+      }
+    }
+  },
+  "imgToggleOriginal": {
+    "message": "Original"
+  },
+  "imgCopy": {
+    "message": "Copy"
+  },
+  "imgCopied": {
+    "message": "Copied"
+  },
+  "imgDownload": {
+    "message": "Save"
+  },
+  "imgZoomIn": {
+    "message": "Zoom in"
+  },
+  "imgZoomOut": {
+    "message": "Zoom out"
+  },
+  "imgZoomReset": {
+    "message": "Reset zoom"
+  },
+  "imgFullscreen": {
+    "message": "Fullscreen"
+  },
+  "imgClose": {
+    "message": "Close"
+  },
+  "imgNoText": {
+    "message": "No clear text detected in image."
+  },
+  "imgFailed": {
+    "message": "Image translation failed. Please retry."
+  },
   "ollamaPermissionDenied": {
     "message": "Allow access to your local Ollama address (127.0.0.1 or localhost)."
   },
@@ -1616,10 +1681,22 @@
     "zu": "isiZulu"
   };
   const comparable = value => value.normalize('NFKC').toLocaleLowerCase();
+  const stripDiacritics = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').normalize('NFKC').toLocaleLowerCase();
   const languageOptions = languages.map(([code, translated]) => {
     const native = nativeLanguageNames[code];
     return [code, comparable(native) === comparable(translated) ? native : native + ' · ' + translated];
   });
+  const languageSearchTerms = Object.fromEntries(languages.map(([code, translated]) => {
+    const native = nativeLanguageNames[code] || '';
+    const english = fallback['lang_' + code.replace(/-/g, '_')]?.message || '';
+    const raw = [code, native, translated, english].filter(Boolean);
+    const terms = new Set();
+    for (const item of raw) {
+      terms.add(comparable(item));
+      terms.add(stripDiacritics(item));
+    }
+    return [code, [...terms].join('\n')];
+  }));
   function localize(root = document) {
     for (const attr of ['data-i18n','data-i18n-title','data-i18n-aria-label','data-i18n-placeholder']) {
       root.querySelectorAll('[' + attr + ']').forEach(el => {
@@ -1659,5 +1736,5 @@
     } catch {}
     return Boolean(marked && base(marked) !== 'und' && matches(marked));
   }
-  globalThis.XCTI18n = { t, language, uiLanguage, uiDirection, formatNumber, languageTag, readingLanguage, languages, localize, matchesLanguage, translationLanguage, languageOptions };
+  globalThis.XCTI18n = { t, language, uiLanguage, uiDirection, formatNumber, languageTag, readingLanguage, languages, localize, matchesLanguage, translationLanguage, languageOptions, languageSearchTerms };
 })();

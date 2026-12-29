@@ -151,7 +151,7 @@
     "message": "帖子与文章翻译"
   },
   "readingLanguage": {
-    "message": "我的语言（帖子与收到的消息）"
+    "message": "翻译帖子"
   },
   "postsHint": {
     "message": "翻译可见帖子和回复；文章仅在详情页按可见正文块翻译，并复用缓存。"
@@ -349,7 +349,7 @@
     "message": "原输入框保留回复或引用评论草稿，下方预览译文；开启拦截后发送译文。"
   },
   "replyTargetSetting": {
-    "message": "回复与引用评论目标语言"
+    "message": "回复语言"
   },
   "replyChooseLanguage": {
     "message": "无法确认帖子语言，请选择目标语言。"
@@ -1318,6 +1318,71 @@
         "content": "$2"
       }
     }
+  },
+  "searchLanguage": {
+    "message": "搜索语言…"
+  },
+  "noMatchingLanguage": {
+    "message": "无匹配语言"
+  },
+  "imageToggle": {
+    "message": "图片翻译"
+  },
+  "imageEngineLabel": {
+    "message": "图片翻译"
+  },
+  "imageSceneHint": {
+    "message": "悬停图片本地 OCR 识别与原位重绘"
+  },
+  "imgTranslateBtn": {
+    "message": "翻译图片"
+  },
+  "imgTranslating": {
+    "message": "翻译中…"
+  },
+  "imgCompareTitle": {
+    "message": "$OCR$ · $ENGINE$",
+    "placeholders": {
+      "ocr": {
+        "content": "$1"
+      },
+      "engine": {
+        "content": "$2"
+      }
+    }
+  },
+  "imgToggleOriginal": {
+    "message": "原图"
+  },
+  "imgCopy": {
+    "message": "复制"
+  },
+  "imgCopied": {
+    "message": "已复制"
+  },
+  "imgDownload": {
+    "message": "保存"
+  },
+  "imgZoomIn": {
+    "message": "放大"
+  },
+  "imgZoomOut": {
+    "message": "缩小"
+  },
+  "imgZoomReset": {
+    "message": "重置缩放"
+  },
+  "imgFullscreen": {
+    "message": "全屏"
+  },
+  "imgClose": {
+    "message": "关闭"
+  },
+  "imgNoText": {
+    "message": "未在图片中识别到清晰文字。"
+  },
+  "imgFailed": {
+    "message": "图片翻译失败，请重试。"
   },
   "uiLocale": {
     "message": "zh-CN"
