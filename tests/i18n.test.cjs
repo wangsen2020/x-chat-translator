@@ -32,7 +32,7 @@ for (const locale of locales) {
  assert.equal(context.XCTI18n.t('settings'),catalog.settings.message);
  assert.ok(context.XCTI18n.t('expand'));
 }
-for(const file of ['content.js','posts.js','replies.js','popup.js','popup.html']) {
+for(const file of ['content.js','posts.js','replies.js','images.js','popup.js','popup.html','language-select.js']) {
  const source=fs.readFileSync(path.join(root,file),'utf8');
  for(const match of source.matchAll(/\bt\('([^']+)'|data-i18n(?:-[\w-]+)?="([^"]+)"/g))assert.ok(catalogs.en[match[1]||match[2]],`${file}: ${match[0]}`);
 }

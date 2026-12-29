@@ -9,10 +9,10 @@
     html { color-scheme:dark; }
     body { width: 320px; margin: 0; padding: 16px; color: #e7e9ea; background: #000; font: 13px/1.5 system-ui, -apple-system, "Microsoft YaHei", sans-serif; }
     header { position: relative; display: flex; align-items: center; margin-bottom: 14px; }
-    img { width: 44px; height: 44px; flex: none; margin-right: 10px; }
+    img { width: 44px; height: 44px; flex: none; margin-inline-end: 10px; }
     .title-row { display: flex; align-items: center; }
     h1 { margin: 0; font-size: 16px; line-height: 1.2; }
-    .title-row .info-tip { margin-left: 6px; }
+    .title-row .info-tip { margin-inline-start: 6px; }
     .sub { margin-top: 3px; color: #8b98a5; font-size: 12px; }
     a { display: block; padding: 8px 12px; border-radius: 999px; color: #0f1419; background: #1d9bf0; text-align: center; text-decoration: none; font-size: 13px; font-weight: 700; }
     a:hover { background: #1785d1; }
@@ -21,16 +21,27 @@
     #save-status:empty { display: none; }
     .settings { border-top: 1px solid #333; padding-top: 12px; margin-bottom: 14px; }
     label { position:relative; display:block; margin-bottom:10px; }
-    .field-head { display: flex; align-items: center; font-size: 12px; }
-    .field-head .info-tip { margin-left: 6px; }
-    select { appearance:none; width:100%; height:30px; margin-top:6px; padding-inline:10px 28px; background-color:#181818; color:#eee; border:1px solid #555; border-radius:6px; font:12px system-ui; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath fill='%238b98a5' d='M0 0h10L5 6z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-origin: border-box; background-position: right 10px center; background-size: 10px 6px; }
+    .field-group { position: relative; margin-bottom: 10px; }
+    .field-head { position: relative; display: flex; align-items: center; font-size: 12px; line-height: 1.3; }
+    .field-label { margin: 0; font-size: 12px; line-height: 1.3; }
+    select { appearance:none; width:100%; height:30px; margin:6px 0 0 0; padding-inline:10px 28px; background-color:#181818; color:#eee; border:1px solid #555; border-radius:6px; font:12px system-ui; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath fill='%238b98a5' d='M0 0h10L5 6z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-origin: border-box; background-position: right 10px center; background-size: 10px 6px; }
     select:dir(rtl) { background-position:left 10px center; }
+    .field-group select, .field-group .xct-ls { width: 100%; margin: 6px 0 0 0; }
+    .xct-ls { --xct-ls-bg: #181818; --xct-ls-border: #555; --xct-ls-border-hover: #7a8591; --xct-ls-text: #eee; --xct-ls-panel-bg: #181b1e; --xct-ls-panel-border: #3c4146; --xct-ls-panel-text: #e7e9ea; --xct-ls-muted: #8b98a5; --xct-ls-accent: #1d9bf0; --xct-ls-hover: #283b48; }
     @media(forced-colors:active) { select { appearance:auto; background-image:none; padding-inline-end:10px; } }
-    .settings label:has(input) { display:flex; align-items:center; font-size:12px; }
-    .settings label:has(input) input { margin:0 10px 0 0; accent-color:#1d9bf0; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; min-height: 28px; margin-bottom: 10px; font-size: 12px; cursor: pointer; }
+    .toggle-row > span { margin-inline-end: 10px; min-width: 0; }
+    .switch { appearance: none; margin: 0; width: 36px; height: 20px; flex: none; border: 1px solid #85909a; border-radius: 20px; background: #434951; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
+    .switch::before { content: ""; display: block; width: 14px; height: 14px; margin: 2px; border-radius: 50%; background: #fff; transition: transform .15s ease; }
+    .switch:checked { background: #1785cc; border-color: #329fe6; }
+    .switch:checked::before { transform: translateX(16px); }
+    .switch:dir(rtl):checked::before { transform: translateX(-16px); }
+    .switch:disabled { opacity: .55; cursor: default; }
+    .field-head .info-tip { flex: none; margin-inline-start: 6px; }
+    .field-head .info-tip .tip-pop { inset-inline-start: 0; inset-inline-end: auto; }
     .tabs { display: flex; height: 30px; padding: 2px; margin-bottom: 12px; background: #141619; border: 1px solid #3c4146; border-radius: 6px; }
     .tabs button { flex: 1; height: 100%; border: 0; border-radius: 4px; background: transparent; color: #8b98a5; font: 600 12px/24px system-ui, "Microsoft YaHei", sans-serif; cursor: pointer; white-space: nowrap; padding: 0 8px; }
-    .tabs button:not(:last-child) { margin-right: 4px; }
+    .tabs button:not(:last-child) { margin-inline-end: 4px; }
     .tabs button[aria-selected="true"] { background: #283b48; color: #b9e4ff; }
     .tabs button:hover:not([aria-selected="true"]) { color: #e7e9ea; }
     .info-tip { position: static; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 14px; height: 14px; border-radius: 50%; background: #769287; color: #fff; font: 700 10px/1 Arial, sans-serif; border: 0; cursor: help; }
@@ -38,7 +49,7 @@
     .info-tip.tip-down .tip-pop { bottom: auto; top: calc(100% + 6px); right: 0; left: auto; transform: none; }
     .info-tip:is(:hover,:focus-visible) .tip-pop { display: block; }
     .footer-note { position: relative; display: flex; align-items: center; justify-content: center; margin-top: 10px; color: #8b98a5; font-size: 12px; }
-    .footer-note .info-tip { margin-left: 6px; }
+    .footer-note .info-tip { margin-inline-start: 6px; }
   </style>
 </head>
 <body>
@@ -54,16 +65,23 @@
     <button type="button" id="options" role="tab" aria-selected="false" data-i18n="advancedSettings">高级设置</button>
   </div>
   <div class="settings">
-    <label><input id="posts-enabled" type="checkbox" disabled><span data-i18n="postsToggle">帖子双语翻译</span></label>
-    <label><input id="replies-enabled" type="checkbox" disabled><span data-i18n="replyEnabled">评论翻译</span></label>
-    <label for="reply-language">
-      <span class="field-head"><span data-i18n="replyTargetSetting">评论目标语言</span><span class="info-tip" tabindex="0" role="note">?<span class="tip-pop" data-i18n="replyPopupHint">保留输入原文，在下方预览译文。开启拦截后，Enter 和回复按钮发送译文。</span></span></span>
+    <label class="toggle-row"><span data-i18n="postsToggle">帖子双语翻译</span><input id="posts-enabled" class="switch" type="checkbox" role="switch" disabled></label>
+    <label class="toggle-row"><span data-i18n="replyEnabled">评论翻译</span><input id="replies-enabled" class="switch" type="checkbox" role="switch" disabled></label>
+    <label class="toggle-row"><span data-i18n="imageToggle">图片翻译</span><input id="images-enabled" class="switch" type="checkbox" role="switch" disabled></label>
+    <div class="field-group">
+      <div class="field-head">
+        <label class="field-label" for="reply-language" data-i18n="replyTargetSetting">回复语言</label>
+        <span class="info-tip" tabindex="0" role="note">?<span class="tip-pop" data-i18n="replyPopupHint">保留输入原文，在下方预览译文。开启拦截后，Enter 和回复按钮发送译文。</span></span>
+      </div>
       <select id="reply-language" disabled></select>
-    </label>
-    <label for="reading-language">
-      <span class="field-head"><span data-i18n="readingLanguage">我的语言（帖子与收到的消息）</span><span class="info-tip" tabindex="0" role="note">?<span class="tip-pop" data-i18n="postsHint">适用于首页、推荐、详情及回复。保留原文，自动翻译可见帖子。</span></span></span>
+    </div>
+    <div class="field-group">
+      <div class="field-head">
+        <label class="field-label" for="reading-language" data-i18n="readingLanguage">翻译帖子</label>
+        <span class="info-tip" tabindex="0" role="note">?<span class="tip-pop" data-i18n="postsHint">适用于首页、推荐、详情及回复。保留原文，自动翻译可见帖子。</span></span>
+      </div>
       <select id="reading-language" disabled></select>
-    </label>
+    </div>
     <div id="save-status" class="hint" role="status"></div>
   </div>
   <a href="https://x.com/i/chat/" target="_blank" rel="noopener noreferrer" data-i18n="openChat">打开 X Chat</a>
@@ -73,5 +91,6 @@
   </div>
 </body>
 <script src="i18n.js"></script>
+<script src="language-select.js"></script>
 <script src="popup.js"></script>
 </html>

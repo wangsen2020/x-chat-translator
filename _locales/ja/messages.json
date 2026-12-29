@@ -151,7 +151,7 @@
     "message": "ポストと記事を翻訳"
   },
   "readingLanguage": {
-    "message": "自分の言語（ポストと受信メッセージ）"
+    "message": "ポスト翻訳"
   },
   "postsHint": {
     "message": "表示中のポストと返信を翻訳。記事は詳細画面で見えている本文ブロックごとに翻訳し、結果をキャッシュします。"
@@ -349,7 +349,7 @@
     "message": "返信や引用コメントの原稿を残し、下に訳文を表示します。送信インターセプトを有効にすると訳文を送信します。"
   },
   "replyTargetSetting": {
-    "message": "返信・引用コメントの翻訳先"
+    "message": "返信言語"
   },
   "replyChooseLanguage": {
     "message": "投稿の言語を確認できません。翻訳先を選んでください。"
@@ -1318,6 +1318,71 @@
         "content": "$2"
       }
     }
+  },
+  "searchLanguage": {
+    "message": "言語を検索…"
+  },
+  "noMatchingLanguage": {
+    "message": "一致する言語がありません"
+  },
+  "imageToggle": {
+    "message": "画像翻訳"
+  },
+  "imageEngineLabel": {
+    "message": "画像翻訳"
+  },
+  "imageSceneHint": {
+    "message": "ホバー時にローカル OCR で認識し翻訳を重ねて表示"
+  },
+  "imgTranslateBtn": {
+    "message": "画像を翻訳"
+  },
+  "imgTranslating": {
+    "message": "翻訳中…"
+  },
+  "imgCompareTitle": {
+    "message": "$OCR$ · $ENGINE$",
+    "placeholders": {
+      "ocr": {
+        "content": "$1"
+      },
+      "engine": {
+        "content": "$2"
+      }
+    }
+  },
+  "imgToggleOriginal": {
+    "message": "元画像"
+  },
+  "imgCopy": {
+    "message": "コピー"
+  },
+  "imgCopied": {
+    "message": "コピー済み"
+  },
+  "imgDownload": {
+    "message": "保存"
+  },
+  "imgZoomIn": {
+    "message": "拡大"
+  },
+  "imgZoomOut": {
+    "message": "縮小"
+  },
+  "imgZoomReset": {
+    "message": "ズームをリセット"
+  },
+  "imgFullscreen": {
+    "message": "全画面"
+  },
+  "imgClose": {
+    "message": "閉じる"
+  },
+  "imgNoText": {
+    "message": "画像内に鮮明な文字が見つかりませんでした。"
+  },
+  "imgFailed": {
+    "message": "画像の翻訳に失敗しました。再試行してください。"
   },
   "uiLocale": {
     "message": "ja"

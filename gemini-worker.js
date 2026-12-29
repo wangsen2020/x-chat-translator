@@ -11,6 +11,7 @@
     post: 'postEngine',
     article: 'articleEngine',
     reply: 'replyEngine',
+    image: 'imageEngine',
     chatIncoming: 'chatIncomingEngine',
     chatOutgoing: 'chatOutgoingEngine',
   };
@@ -180,5 +181,5 @@
     return true;
   });
 
-  globalThis.XCTGemini = { DEFAULT_MODEL, KNOWN_MODELS };
+  globalThis.XCTGemini = { DEFAULT_MODEL, KNOWN_MODELS, translateBatch };
 })();
