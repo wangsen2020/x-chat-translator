@@ -327,6 +327,7 @@
     root.querySelector('.engine-label span').textContent = t('replyEngineShort');
     root.querySelector('.intercept span').textContent = t('replyIntercept');
     r.select.replaceChildren(new Option(t('replyAuto'), 'auto'), ...languageOptions.map(([code, name]) => new Option(name, code)));
+    globalThis.XCTLanguageSelect?.enhance(r.select, { flex: true });
     r.engineSelect.replaceChildren(new Option('Google Translate', 'google'), new Option('Gemini API', 'gemini'), new Option('Ollama', 'ollama'), new Option('AgentRelay', 'relay'));
     r.select.onchange = () => save({replyTargetLanguage:r.select.value});
     r.engineSelect.onchange = async () => {

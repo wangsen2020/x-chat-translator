@@ -506,6 +506,8 @@
       render();
       refreshIncoming();
     });
+    globalThis.XCTLanguageSelect?.enhance(settingsUi.querySelector('.xct-target'));
+    globalThis.XCTLanguageSelect?.enhance(settingsUi.querySelector('.xct-incoming-target'));
     settingsUi.querySelector('.xct-incoming-toggle').addEventListener('click', () => {
       incomingEnabled = !incomingEnabled;
       incomingSequence++;

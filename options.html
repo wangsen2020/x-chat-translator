@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101214"><title>翻译设置 · XTrans</title>
-<link rel="stylesheet" href="options.css"><script src="i18n.js" defer></script><script src="relay-client.js" defer></script><script src="options.js" defer></script>
+<link rel="stylesheet" href="options.css"><script src="i18n.js" defer></script><script src="language-select.js" defer></script><script src="relay-client.js" defer></script><script src="options.js" defer></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -96,6 +96,7 @@
 <div class="scene-row"><div><label for="engine-reply" data-i18n="replyEngineLabel">评论翻译</label><p class="hint" data-i18n="replySceneHint">发评输入框实时预览与拦截发送</p></div><select id="engine-reply"><option value="google">Google Translate</option><option value="gemini">Gemini API</option><option value="ollama">Ollama</option><option value="relay">AgentRelay</option></select></div>
 <div class="scene-row"><div><label for="engine-chat-incoming" data-i18n="chatIncomingEngineLabel">私信收到</label><p class="hint" data-i18n="chatInSceneHint">X Chat 收到的对方私信消息</p></div><select id="engine-chat-incoming"><option value="google">Google Translate</option><option value="gemini">Gemini API</option><option value="ollama">Ollama</option><option value="relay">AgentRelay</option></select></div>
 <div class="scene-row"><div><label for="engine-chat-outgoing" data-i18n="chatOutgoingEngineLabel">私信发送</label><p class="hint" data-i18n="chatOutSceneHint">X Chat 输入框发送前译文预览</p></div><select id="engine-chat-outgoing"><option value="google">Google Translate</option><option value="gemini">Gemini API</option><option value="ollama">Ollama</option><option value="relay">AgentRelay</option></select></div>
+<div class="scene-row"><div><label for="engine-image" data-i18n="imageEngineLabel">图片翻译</label><p class="hint" data-i18n="imageSceneHint">悬停图片本地 OCR 识别与原位重绘</p></div><select id="engine-image"><option value="google">Google Translate</option><option value="gemini">Gemini API</option><option value="ollama">Ollama</option><option value="relay">AgentRelay</option></select></div>
 </div>
 <div class="actions"><button type="button" class="primary" id="save-scenes" data-i18n="saveScenes">保存场景分配</button></div>
 <p role="status" id="scenes-feedback"></p>

@@ -12,7 +12,7 @@
   }
   async function configFor(m, options) {
     if (options && m.draft) return normalize(m.draft);
-    const keys = {post:'postEngine', article:'articleEngine', reply:'replyEngine', chatIncoming:'chatIncomingEngine', chatOutgoing:'chatOutgoingEngine'};
+    const keys = {post:'postEngine', article:'articleEngine', reply:'replyEngine', image:'imageEngine', chatIncoming:'chatIncomingEngine', chatOutgoing:'chatOutgoingEngine'};
     const key = keys[m.scene];
     if (!key) throw Error('invalidTranslation');
     const data = await chrome.storage.local.get([key, 'postEngine', 'ollamaConfig']);
@@ -91,5 +91,5 @@
     })().then(value=>reply({ok:true,value}),error=>reply({ok:false,error:error.message || 'ollamaFailed'}));
     return true;
   });
-  globalThis.XCTOllama = {normalize};
+  globalThis.XCTOllama = {normalize, translate};
 })();

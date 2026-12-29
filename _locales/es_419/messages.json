@@ -151,7 +151,7 @@
     "message": "Traducir publicaciones y artículos"
   },
   "readingLanguage": {
-    "message": "Mi idioma (posts y mensajes recibidos)"
+    "message": "Leer en"
   },
   "postsHint": {
     "message": "Publicaciones y respuestas visibles. Los artículos abiertos se traducen por bloques visibles, con caché."
@@ -349,7 +349,7 @@
     "message": "Conserva el borrador de tu respuesta o cita y revisa la traducción debajo. La intercepción opcional envía la traducción."
   },
   "replyTargetSetting": {
-    "message": "Idioma de respuestas y citas"
+    "message": "Al responder"
   },
   "replyChooseLanguage": {
     "message": "No se pudo confirmar el idioma. Elige un idioma de destino."
@@ -1318,6 +1318,71 @@
         "content": "$2"
       }
     }
+  },
+  "searchLanguage": {
+    "message": "Buscar idioma…"
+  },
+  "noMatchingLanguage": {
+    "message": "Sin idiomas coincidentes"
+  },
+  "imageToggle": {
+    "message": "Traducir imágenes"
+  },
+  "imageEngineLabel": {
+    "message": "Traducción de imagen"
+  },
+  "imageSceneHint": {
+    "message": "OCR local al pasar el cursor y renderizado en sitio"
+  },
+  "imgTranslateBtn": {
+    "message": "Traducir imagen"
+  },
+  "imgTranslating": {
+    "message": "Traduciendo…"
+  },
+  "imgCompareTitle": {
+    "message": "$OCR$ · $ENGINE$",
+    "placeholders": {
+      "ocr": {
+        "content": "$1"
+      },
+      "engine": {
+        "content": "$2"
+      }
+    }
+  },
+  "imgToggleOriginal": {
+    "message": "Original"
+  },
+  "imgCopy": {
+    "message": "Copiar"
+  },
+  "imgCopied": {
+    "message": "Copiado"
+  },
+  "imgDownload": {
+    "message": "Guardar"
+  },
+  "imgZoomIn": {
+    "message": "Acercar"
+  },
+  "imgZoomOut": {
+    "message": "Alejar"
+  },
+  "imgZoomReset": {
+    "message": "Restablecer zoom"
+  },
+  "imgFullscreen": {
+    "message": "Pantalla completa"
+  },
+  "imgClose": {
+    "message": "Cerrar"
+  },
+  "imgNoText": {
+    "message": "No se detectó texto claro en la imagen."
+  },
+  "imgFailed": {
+    "message": "Error al traducir la imagen. Reintenta."
   },
   "uiLocale": {
     "message": "es-419"

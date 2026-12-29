@@ -120,6 +120,7 @@ const SCENE_KEYS = {
   post: 'postEngine',
   article: 'articleEngine',
   reply: 'replyEngine',
+  image: 'imageEngine',
   chatIncoming: 'chatIncomingEngine',
   chatOutgoing: 'chatOutgoingEngine',
 };
@@ -141,6 +142,7 @@ async function allSettings() {
     post,
     article: data.articleEngine || post,
     reply: data.replyEngine || post,
+    image: data.imageEngine || { kind: 'google' },
     chatIncoming: data.chatIncomingEngine || { kind: 'google' },
     chatOutgoing: data.chatOutgoingEngine || { kind: 'google' },
   };
@@ -156,6 +158,7 @@ async function save(message) {
       chatOutgoing: message.kind,
     })};
     scenes.article ||= scenes.post;
+    scenes.image ||= 'google';
     for (const scene of Object.keys(SCENE_KEYS)) {
       if (!VALID_KINDS.has(scenes[scene])) throw Error('relayConfigError');
     }
@@ -196,6 +199,7 @@ async function save(message) {
       postEngine: { kind: scenes.post, revision },
       articleEngine: { kind: scenes.article, revision },
       replyEngine: { kind: scenes.reply, revision },
+      imageEngine: { kind: scenes.image, revision },
       chatIncomingEngine: { kind: scenes.chatIncoming, revision },
       chatOutgoingEngine: { kind: scenes.chatOutgoing, revision },
     });
@@ -409,3 +413,26 @@ chrome.runtime.onMessage.addListener((m,sender,reply) => {
   })().then(value=>reply({ok:true,value}), error=>reply({ok:false,error:/^(?:relay|gemini|ollama)[A-Z]\w+$/.test(error.message) ? error.message : 'relayOffline'}));
   return true;
 });
+globalThis.XCTRelayWorker = {
+  async translateBatch({ items, language, revision, scene = 'image' }) {
+    const jobId = crypto.randomUUID();
+    const owner = 'image-worker';
+    const deadline = Date.now() + 180000;
+    let state;
+    do {
+      if (Date.now() > deadline) throw Error('relayPriorPending');
+      state = await start({ jobId, items, language, revision, scene }, owner, false);
+      if (state.status === 'busy') await new Promise(r => setTimeout(r, 1500));
+    } while (state.status === 'busy');
+    if (state.status === 'completed') return state.items;
+    const targetId = state.jobId || jobId;
+    while (Date.now() < deadline) {
+      const res = await query(targetId, owner);
+      if (res.status === 'completed') return res.items;
+      if (res.status === 'unavailable' || res.status === 'failed') throw Error(res.error || 'relayFailed');
+      if (!['queued', 'running'].includes(res.status)) throw Error('relayUnknown');
+      await new Promise(r => setTimeout(r, 1500));
+    }
+    throw Error('relayUnknown');
+  }
+};
