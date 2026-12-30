@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | **日本語** | [Español](README.es.md)
 
-**バージョン:** `1.12.1` · **Chrome ウェブストア:** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **公式サイト:** [goodexts.com/x-chat-translator](https://goodexts.com/x-chat-translator)
+**バージョン:** `1.14.2` · **Chrome ウェブストア:** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **公式サイト:** [goodexts.com/x-chat-translator](https://goodexts.com/x-chat-translator)
 
 **X (Twitter)** 向けの Chrome MV3 翻訳拡張機能です。原文を保持したまま、**タイムライン投稿のバイリンガル翻訳**、**返信下書きの送信前プレビュー**、**X Chat の受信・送信 DM 翻訳**に対応し、5 つのシーンごとに翻訳エンジンを個別に設定できます。
 
@@ -28,6 +28,7 @@
 
 ## 主な機能
 
+- **画像のホバー翻訳**：XDown と写真の操作行を共有し、PP-OCRv4 でローカル OCR を実行。抽出した文字を選択したエンジンで翻訳し、比較・拡大・コピー・保存できます。Tesseract の予備 OCR は現在英語向けで、初回に言語モデルをダウンロードします。
 - **Google Translate の 249 言語オプション**：ベンガル語を含み、すべての選択欄で言語の自称を先に表示します。信頼できる自称がない場合は英語名を使用します。UI は英語・簡体字中国語・中南米スペイン語・日本語・韓国語に対応し、その他のブラウザ言語では英語にフォールバックします。翻訳先は UI 言語とは独立して選べます。
 - **5 シーン独立エンジン設定**：投稿・記事・返信・DM 受信・DM 送信ごとに最適な翻訳エンジンを選択可能。返信プレビュー上部から即座にエンジンを切り替えて再翻訳もできます。
 - **4 種類の翻訳エンジン**：

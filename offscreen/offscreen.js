@@ -159,7 +159,11 @@ function extractCleanLineRegions(blocks, imgW, imgH) {
           const bboxW = bbox.x1 - bbox.x0;
           const bboxH = bbox.y1 - bbox.y0;
           if (bboxW < 6 || bboxH < 6) return;
-          if (bboxH > imgH * 0.15 || bboxW * bboxH > imgArea * 0.2) return;
+          // Short banners can be mostly a single, clearly recognized headline.
+          // Keep the conservative noise limits for uncertain/single-word text;
+          // logo-adjacent and known brand text is still filtered separately.
+          const clearHeadline = group.confidence >= 85 && rawText.split(/\s+/).length >= 2 && nonSpace.length >= 8;
+          if (bboxH > imgH * (clearHeadline ? 0.5 : 0.15) || bboxW * bboxH > imgArea * (clearHeadline ? 0.5 : 0.2)) return;
 
           const wordRects = (group.words || [])
             .filter((w) => (typeof w.confidence === 'number' ? w.confidence : 0) >= 50 && w.bbox)
