@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [Español](README.es.md)
 
-**Version:** `1.12.1` · **Chrome Web Store:** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **Website:** [goodexts.com/x-chat-translator](https://goodexts.com/x-chat-translator)
+**Version:** `1.14.2` · **Chrome Web Store:** [Twitter Translator for X – Tweets & DMs](https://chromewebstore.google.com/detail/dlijcpgpcmbnenmhpgijjhlhedhkmbmk) · **Website:** [goodexts.com/x-chat-translator](https://goodexts.com/x-chat-translator)
 
 A Chrome MV3 extension for **X (Twitter)** that keeps your original text intact while translating **timeline posts**, **reply drafts**, **incoming DMs**, and **outgoing DMs** — with independent engine routing across all five scenes.
 
@@ -28,6 +28,7 @@ Quick toggles and language selectors with `?` hover tooltips in the toolbar popu
 
 ## Core Features
 
+- **Image translation on hover**: A compact icon shares the photo action row with XDown. PP-OCRv4 runs locally; extracted text uses the selected translation engine. Compare, zoom, copy or save the result. The English Tesseract fallback downloads its language model on first use. [Acceptance and limits](docs/acceptance-1.14.2-photo-hover.md).
 - **249 Google Translate language options**: Includes Bengali, Hindi, Urdu, traditional Chinese, Cantonese, and the complete Google Translate web language picker verified on 2026-12-28. One shared list covers the toolbar popup, reading preferences, reply drafts, and both DM directions. Choices show the native name first, followed by the UI translation (for example, বাংলা · Bengali). [Language coverage and validation](docs/google-translate-languages.md).
 
   The interface is localized in English, simplified Chinese, Latin American Spanish, Japanese, and Korean, with English fallback for other browser languages. Translation targets remain independent of the interface language.

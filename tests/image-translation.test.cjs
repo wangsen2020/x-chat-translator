@@ -141,6 +141,18 @@ const root = path.join(__dirname, '..');
 
   // 6. Logo-adjacent text preservation anywhere on image
   const layout = await import('file://' + path.join(root, 'offscreen', 'text-layout.js').replace(/\\/g, '/'));
+  // Exercise the actual fallback filter without loading models in this unit test.
+  const offscreen = fs.readFileSync(path.join(root, 'offscreen', 'offscreen.js'), 'utf8');
+  const filterSource = offscreen.slice(offscreen.indexOf('function extractCleanLineRegions('), offscreen.indexOf('function sampleRowColor('));
+  const cleanLines = vm.runInNewContext('(' + filterSource + ')', {
+    filterNoiseWords: layout.filterNoiseWords, splitLineByGaps: layout.splitLineByGaps,
+    isLikelyCodeLine: layout.isLikelyCodeLine,
+    PURE_NUMBER_OR_AMOUNT_RE: /^[\s$€£¥%+\-–—.,:/()0-9kKmMbB]+$/,
+  });
+  const banner = (text, confidence) => [{paragraphs:[{lines:[{text,confidence,bbox:{x0:40,y0:77,x1:567,y1:131},words:[]}]}]}];
+  assert.equal(cleanLines(banner('HELLO WORLD',96),800,220)[0]?.text,'HELLO WORLD');
+  assert.equal(cleanLines(banner('HELLO WORLD',54),800,220).length,0,'low-confidence banners remain excluded');
+  assert.equal(cleanLines(banner('HACKEN',96),800,220).length,0,'single large brand-like text keeps conservative limits');
   const nonCornerBox = { x0: 680, y0: 250, x1: 820, y1: 280 };
   assert.equal(layout.isLikelyLogoOrBrandText('HACKEN', nonCornerBox, 1000, 600, { hasAdjacentGraphic: true }), true);
   assert.equal(layout.isLikelyLogoOrBrandText('Audited by', nonCornerBox, 1000, 600, { hasAdjacentGraphic: true }), true);

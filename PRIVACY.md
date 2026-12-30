@@ -1,6 +1,6 @@
 # XTrans Privacy / 隐私说明
 
-Updated / 更新日期：2026-11-26
+Updated / 更新日期：2026-12-31
 
 XTrans translates text on X (Twitter): posts, article-detail blocks, reply/quote drafts and incoming/outgoing DMs. Each of these five scenarios can use Google Translate, your Gemini API key, or an existing AI conversation through your separately installed AgentRelay service. Article text is collected only when a block enters the viewport; the extension does not submit an entire article in advance. “Skip my language” avoids translation requests for matching reading content or drafts already in their target language.
 
@@ -39,3 +39,11 @@ AgentRelay 发送前临时保存原文、收据及必要凭据快照，以便中
 ## Ollama local translation
 
 When Ollama is selected for a scene, its text is sent only to the configured localhost Ollama service via `/api/chat`, with thinking disabled. No API key is used. The address, model name and translations are stored locally in the browser. This integration sends no telemetry and does not upload text to Google or AgentRelay. Other scenes retain their independently configured providers.
+
+## Image translation / 图片翻译
+
+Image translation starts only when you select its action. The extension retrieves the selected image from X's media CDN and runs OCR and image composition locally in the browser. The extracted text and target language go to the selected translation engine under the same provider rules above; the image itself is not uploaded to that engine. Comparison images and the bounded image-result cache stay in page/background memory. Copying or saving a result requires your action.
+
+PP-OCRv4 model assets and executable code ship in the extension. The English Tesseract fallback downloads its language data from jsDelivr on first use; this is a model download, not an image upload. A first use without a cached language model requires network access. The fallback is currently English-oriented and does not guarantee recognition of every language or image.
+
+图片翻译仅在点击对应操作后开始。扩展从 X 的媒体 CDN 获取所选图片，在浏览器本机执行 OCR 和图片合成；提取出的文字及目标语言按所选引擎发送，图片本身不会上传给翻译引擎。对照图片与有限结果缓存保存在页面或后台内存，复制或保存需要用户操作。PP-OCRv4 模型与可执行代码随扩展打包；英文 Tesseract 备用引擎首次从 jsDelivr 下载语言数据，不上传待识别图片，未缓存时不能保证离线使用或识别所有语言。
